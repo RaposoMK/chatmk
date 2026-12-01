@@ -1,0 +1,253 @@
+
+@keyframes zoomFoda {
+  0% {
+    opacity: 0;
+    transform: translatey(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translatey(0px);
+  }
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    height: 100vh;
+    position: relative;
+    background-color: transparent; /* durchsichtig für OBS */
+}
+
+#chat {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+    word-break: break-word;
+    width: calc(100% - 20px);
+    padding: 10px;
+    position: absolute;
+    bottom: 0;
+    overflow: hidden;
+    background-color: transparent;
+}
+
+.message {
+    animation: zoomFoda .2s ease-out forwards;
+    line-height: 1.5;
+    margin: 2px 0;
+}
+
+.system-notice {
+    margin: 3px 0;
+    padding: 3px 8px;
+    border-left: 3px solid #fc18de;
+    color: #e8f4e3;
+    background: rgba(8, 18, 8, 0.72);
+    font-size: 0.82em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.connection-notice.connecting {
+    border-left-color: #e9c46a;
+}
+
+.connection-notice.connected {
+    border-left-color: #53fc18;
+}
+
+.connection-notice.connection-error {
+    border-left-color: #ff7b8a;
+    color: #ffd8dd;
+}
+
+.redemption-status-error {
+    border-left-color: #ff7b8a;
+    color: #ffd8dd;
+}
+
+.message-action {
+    font-style: italic;
+}
+.message-bits {
+    padding: 2px 7px;
+    border-left: 3px solid #ff66c4;
+    background: rgba(161, 43, 112, 0.32);
+}
+
+.message-subscription {
+    padding: 2px 7px;
+    border-left: 3px solid #9147ff;
+    background: rgba(91, 40, 151, 0.34);
+}
+
+.message-first {
+    padding: 2px 7px;
+    border-left: 3px solid #53fc18;
+    background: rgba(29, 100, 34, 0.32);
+}
+
+.message-event-label {
+    display: inline-block;
+    margin-right: 0.45em;
+    font-size: 0.68em;
+    font-style: normal;
+    font-weight: 900;
+    vertical-align: 0.12em;
+}
+
+.bits-label {
+    color: #f5c84c;
+}
+
+.message-redemption {
+    padding: 2px 7px;
+    border-left: 3px solid #f5c84c;
+    background: rgba(111, 81, 12, 0.28);
+}
+
+.redemption-label {
+    color: #f5c84c;
+}
+
+.message-announcement {
+    padding: 2px 7px;
+    border-left: 3px solid #55aaff;
+    background: rgba(20, 75, 120, 0.34);
+}
+
+.announcement-label {
+    color: #8bc7ff;
+}
+
+.announcement-green {
+    border-left-color: #53fc18;
+    background: rgba(29, 100, 34, 0.32);
+}
+
+.announcement-green .announcement-label {
+    color: #8ff57a;
+}
+
+.announcement-orange {
+    border-left-color: #ff9c45;
+    background: rgba(135, 66, 12, 0.34);
+}
+
+.announcement-orange .announcement-label {
+    color: #ffc078;
+}
+
+.announcement-purple {
+    border-left-color: #bc8cff;
+    background: rgba(82, 43, 132, 0.34);
+}
+
+.announcement-purple .announcement-label {
+    color: #d3b3ff;
+}
+
+.announcement-primary {
+    border-left-color: #9147ff;
+    background: rgba(91, 40, 151, 0.34);
+}
+
+.announcement-primary .announcement-label {
+    color: #c5a0ff;
+}
+
+.message.text-shadow-enabled {
+    text-shadow:
+        -2px -2px 0 #000,
+        2px -2px 0 #000,
+        -2px 2px 0 #000,
+        2px 2px 0 #000,
+        -3px 0px 0 #000,
+        3px 0px 0 #000,
+        0px -3px 0 #000,
+        0px 3px 0 #000;
+}
+
+.overlay-error {
+    max-width: 680px;
+    margin: 18px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 123, 138, 0.52);
+    border-radius: 10px;
+    color: #ffd8dd;
+    background: rgba(38, 9, 15, 0.86);
+    font: 600 14px/1.45 Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.emote {
+    max-width: 75px;
+    max-height: 1.25em;
+    margin: 0 2px;
+    vertical-align: middle;
+    display: inline-block; /* verhindert schiefe Umbrüche */
+}
+
+
+.platform-icon {
+    height: 0.9em;
+    vertical-align: middle;
+    margin-right: 2px;
+}
+
+.badge {
+    height: 0.9em;
+    vertical-align: middle;
+    margin-right: 2px;
+}
+
+.twitch-badge-pending {
+    display: none;
+}
+
+.username {
+    font-weight: inherit;
+    margin-right: 2px;
+}
+
+.credit-badge {
+    width: 1.15em;
+    height: 1.15em;
+    margin: 0 3px;
+    object-fit: contain;
+    vertical-align: -0.18em;
+}
+/* Simplified chat */
+#chat {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    padding: 8px;
+}
+
+.message,
+.system-notice,
+.message-bits,
+.message-subscription,
+.message-first,
+.message-redemption,
+.message-announcement {
+    margin: 2px 0;
+    border-radius: 4px;
+}
+
+.message {
+    padding: 2px 4px;
+}
+
+.message-bits,
+.message-subscription,
+.message-first,
+.message-redemption,
+.message-announcement {
+    padding: 4px 6px;
+}
+
+.text-shadow-enabled {
+    text-shadow: none;
+}

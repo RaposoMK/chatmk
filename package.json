@@ -1,0 +1,13 @@
+{
+  "name": "multi-chat-overlay-redemption-relay",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start:redemptions": "node redemption-relay.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ws": "^8.18.0"
+  }
+}

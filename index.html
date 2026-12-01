@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>ChatMk – Configuração</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="editor/config.css?v=20260804-7">
+</head>
+<body>
+  <div class="page-shell" id="configmk">
+    <header class="hero">
+      <div>
+        <h1 class="brand-title">ChatMK</h1>
+        <p class="hero-copy">Configure o canal e gere o endereço do chat.</p>
+      </div>
+      <div class="hero-meta">
+        <div id="load-state" class="state-pill" role="status">Carregando configuração …</div>
+      </div>
+    </header>
+
+    <main>
+      <form id="config-form" novalidate>
+        <div class="section-grid">
+          <section class="config-card twitch-card" aria-labelledby="twitch-heading">
+            <div class="card-heading">
+              <span class="platform-mark twitch-mark" aria-hidden="true"></span>
+              <h2 id="twitch-heading">Twitch</h2>
+            </div>
+
+            <label class="field">
+              <span>Canal da Twitch</span>
+              <input id="twitch-channel" name="twitch-channel" type="text" autocomplete="off" placeholder="Ex.: romestylez">
+            </label>
+          </section>
+
+          <section class="config-card wide-card" aria-labelledby="message-types-heading">
+            <div class="card-heading compact-heading">
+              <div>
+                <p class="section-kicker">Mensagens especiais</p>
+                <h2 id="message-types-heading">Tipos de mensagem da Twitch</h2>
+              </div>
+            </div>
+
+            <div class="switch-grid">
+              <label class="switch-row">
+                <input id="enable-me" type="checkbox">
+                <span><strong>/me</strong></span>
+              </label>
+              <label class="switch-row">
+                <input id="enable-announcements" type="checkbox">
+                <span><strong>Anúncios</strong></span>
+              </label>
+              <label class="switch-row">
+                <input id="enable-bits" type="checkbox">
+                <span><strong>Bits</strong></span>
+              </label>
+              <label class="switch-row">
+                <input id="enable-subscriptions" type="checkbox">
+                <span><strong>Assinaturas públicas</strong><small>Exibe inscrições e presentes com fundo roxo.</small></span>
+              </label>
+              <label class="switch-row">
+                <input id="enable-first-message" type="checkbox">
+                <span><strong>Primeira mensagem no chat</strong><small>Exibe mensagens marcadas pela Twitch com fundo verde.</small></span>
+              </label>
+            </div>
+          </section>
+
+          <section class="config-card wide-card" aria-labelledby="emotes-heading">
+            <div class="card-heading compact-heading">
+              <div>
+                <p class="section-kicker">Extensões</p>
+                <h2 id="emotes-heading">Emotes</h2>
+              </div>
+            </div>
+
+            <div class="switch-grid emote-switch-grid">
+            <label class="switch-row">
+              <input id="enable-7tv" type="checkbox">
+              <span>
+                <strong>Usar 7TV</strong>
+                <small>Carrega automaticamente emotes globais e do canal da 7TV.</small>
+              </span>
+            </label>
+            <label class="switch-row">
+              <input id="enable-bttv" type="checkbox">
+              <span>
+                <strong>Usar BetterTTV</strong>
+                <small>Carrega automaticamente emotes globais e do canal da BetterTTV.</small>
+              </span>
+            </label>
+            <label class="switch-row">
+              <input id="enable-ffz" type="checkbox">
+              <span>
+                <strong>Usar FrankerFaceZ</strong>
+                <small>Carrega automaticamente emotes globais e do canal da FrankerFaceZ.</small>
+              </span>
+            </label>
+            </div>
+          </section>
+
+          <section class="config-card wide-card" aria-labelledby="display-heading">
+            <div class="card-heading compact-heading">
+              <div>
+                <p class="section-kicker">Aparência</p>
+                <h2 id="display-heading">Exibição do chat</h2>
+              </div>
+            </div>
+
+            <div class="field-grid display-settings-grid">
+              <label class="field">
+                <span>Máximo de mensagens</span>
+                <input id="max-messages" type="number" min="1" max="200" step="1" value="20">
+              </label>
+              <label class="field">
+                <span>Fonte</span>
+                <select id="chat-font-family">
+                  <option value="system">Segoe UI / System</option>
+                  <option value="arial">Arial</option>
+                  <option value="verdana">Verdana</option>
+                  <option value="tahoma">Tahoma</option>
+                  <option value="trebuchet">Trebuchet MS</option>
+                  <option value="georgia">Georgia</option>
+                  <option value="courier">Courier New</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="range-label">Tamanho da fonte <output id="chat-font-size-value" for="chat-font-size">20 px</output></span>
+                <input id="chat-font-size" type="range" min="12" max="48" step="1" value="20">
+              </label>
+              <label class="field">
+                <span class="range-label">Peso da fonte <output id="chat-font-weight-value" for="chat-font-weight">Extra negrito (800)</output></span>
+                <input id="chat-font-weight" type="range" min="300" max="900" step="100" value="800">
+              </label>
+            </div>
+            <div class="field color-settings">
+              <span>Cor das mensagens</span>
+              <div class="field-grid color-field-grid">
+                <div class="field">
+                  <label for="twitch-message-color-hex">Twitch</label>
+                  <div class="color-input-row">
+                    <input id="twitch-message-color" type="color" value="#ffffff" aria-label="Selecionar a cor das mensagens da Twitch">
+                    <input id="twitch-message-color-hex" type="text" maxlength="7" spellcheck="false" value="#FFFFFF" placeholder="#FFFFFF">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <label class="switch-row text-shadow-row">
+              <input id="enable-text-shadow" type="checkbox">
+              <span>
+                <strong>Usar sombra no texto</strong>
+                <small>Melhora a legibilidade em fundos claros ou com detalhes.</small>
+              </span>
+            </label>
+
+            <div class="chat-preview-wrap">
+              <span class="preview-label">Pré-visualização ao vivo</span>
+              <div id="chat-preview" class="chat-preview">
+                <div class="preview-message" data-preview-platform="twitch">
+                  <span class="preview-platform-icon" aria-hidden="true"></span>
+                  <span class="preview-badges">
+                    <img class="preview-badge preview-role-badge" src="https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/1" alt="Moderador">
+                    <img class="preview-badge preview-sub-badge" src="https://static-cdn.jtvnw.net/badges/v1/5d142ef5-d159-47e2-9127-a843a83d043a/1" alt="Inscrito">
+                    <img class="preview-badge preview-global-badge" src="https://static-cdn.jtvnw.net/badges/v1/544b6594-e11e-4230-8d42-d81c84002524/1" alt="Emblema global">
+                  </span>
+                  <strong class="preview-username twitch-preview-name">romestylez:</strong>
+                  <span class="preview-message-text">Overlay incrível</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="config-card wide-card" aria-labelledby="badges-heading">
+            <div class="card-heading compact-heading">
+              <div>
+                <p class="section-kicker">Aparência</p>
+                <h2 id="badges-heading">Emblemas e ícones</h2>
+              </div>
+            </div>
+
+            <div class="switch-grid badge-switch-grid">
+            <label class="switch-row">
+              <input id="hide-badges" type="checkbox">
+              <span>
+                <strong>Ocultar emblemas</strong>
+                <small>Oculta os emblemas da Twitch.</small>
+              </span>
+            </label>
+            <label class="switch-row">
+              <input id="hide-sub-badges" type="checkbox">
+              <span>
+                <strong>Ocultar emblemas de assinante</strong>
+                <small>Oculta os emblemas de assinante e fundador da Twitch.</small>
+              </span>
+            </label>
+            <label class="switch-row">
+              <input id="hide-global-badge" type="checkbox">
+              <span>
+                <strong>Ocultar emblema global</strong>
+                <small>Oculta o emblema global selecionado pelo usuário da Twitch.</small>
+              </span>
+            </label>
+            <label class="switch-row">
+              <input id="hide-platform" type="checkbox">
+              <span>
+                <strong>Ocultar ícone da plataforma</strong>
+                <small>Remove o ícone da Twitch antes de cada mensagem.</small>
+              </span>
+            </label>
+            </div>
+          </section>
+
+          <section class="config-card wide-card" aria-labelledby="filters-heading">
+            <div class="card-heading compact-heading">
+              <div>
+                <p class="section-kicker">Moderação</p>
+                <h2 id="filters-heading">Filtros</h2>
+              </div>
+            </div>
+
+            <div class="filter-grid">
+              <label class="field">
+                <span>Usuários bloqueados</span>
+                <textarea id="blocked-users" rows="5" placeholder="nightbot&#10;streamelements&#10;moobot"></textarea>
+                <small>Um nome de usuário por linha.</small>
+              </label>
+              <label class="field">
+                <span>Comandos bloqueados</span>
+                <textarea id="blocked-commands" rows="5" placeholder="!discord&#10;!socials"></textarea>
+                <small id="blocked-commands-hint">Um comando com prefixo por linha.</small>
+              </label>
+            </div>
+
+            <div class="switch-grid">
+              <label class="switch-row">
+                <input id="block-prefix-commands" type="checkbox">
+                <span>
+                  <strong>Bloquear todos os comandos com !</strong>
+                  <small>Oculta todas as mensagens que começam com <code>!</code>.</small>
+                </span>
+              </label>
+              <label class="switch-row">
+                <input id="block-links" type="checkbox">
+                <span>
+                  <strong>Bloquear links</strong>
+                  <small>Filtra mensagens com links HTTP, HTTPS ou WWW.</small>
+                </span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <div class="action-bar">
+          <div>
+            <p id="save-status" class="save-status" role="status" aria-live="polite">Configure o canal e gere sua URL.</p>
+            <label class="field url-field" for="overlay-url">
+              <span>URL do overlay</span>
+              <input id="overlay-url" type="url" readonly placeholder="A URL aparecerá aqui">
+            </label>
+          </div>
+          <div class="action-buttons">
+            <button id="copy-url" class="button button-secondary" type="button" disabled>Copiar URL</button>
+            <button class="button button-primary" type="submit">Gerar URL</button>
+          </div>
+        </div>
+      </form>
+
+  </div>
+
+  <script src="editor/config-2.js"></script>
+</body>
+</html>
