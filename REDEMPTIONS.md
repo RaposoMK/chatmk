@@ -1,5 +1,18 @@
 # Resgates de pontos do canal
 
+## Opção A: direto no navegador (sem relay)
+
+O overlay conecta sozinho ao EventSub da Twitch usando uma autorização da conta do canal. Não precisa de Node nem de `.env`.
+
+1. Registre um aplicativo no [console de desenvolvedor da Twitch](https://dev.twitch.tv/console/apps) e copie o Client ID.
+2. Em **OAuth Redirect URLs**, cadastre exatamente o endereço mostrado no cartão "Resgates de pontos" do editor (por exemplo `https://raposomk.github.io/chatmk/index.html`).
+3. No editor, informe o canal, cole o Client ID e clique em **Autorizar com a Twitch**. Entre com a conta dona do canal e aceite.
+4. Clique em **Gerar URL** e use a URL no OBS.
+
+A URL gerada termina em `#rt=...`, o token só de leitura de resgates (`channel:read:redemptions`). O fragmento depois do `#` não é enviado a nenhum servidor, mas quem tiver a URL consegue ler os resgates do canal: não mostre essa URL na live. O token expira; quando o overlay avisar, autorize de novo e gere outra URL. Sem `#rt=` na URL, o overlay usa o relay local (opção B).
+
+## Opção B: relay local
+
 O IRC público da Twitch não informa todos os resgates. O relay local usa EventSub com uma autorização da própria conta do canal e encaminha os eventos ao overlay; o token fica no servidor local, nunca na URL do OBS.
 
 ## Preparar

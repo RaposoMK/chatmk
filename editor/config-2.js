@@ -27,6 +27,37 @@
     BLOCK_LINKS: false
   };
 
+  const TOKEN_KEY = "chatmk_redemption_token";
+  const CLIENT_ID_KEY = "chatmk_redemption_client_id";
+  const PENDING_SEARCH_KEY = "chatmk_pending_search";
+  const OAUTH_STATE_KEY = "chatmk_oauth_state";
+  const store = {
+    get(storage, key) { try { return storage.getItem(key) || ""; } catch { return ""; } },
+    set(storage, key, value) { try { storage.setItem(key, value); } catch { /* sem armazenamento */ } },
+    remove(storage, key) { try { storage.removeItem(key); } catch { /* sem armazenamento */ } }
+  };
+  let authMessage = "";
+
+  // Volta do login da Twitch: o token vem no fragmento (#access_token=...).
+  (function captureAuthRedirect() {
+    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const failure = fragment.get("error") || new URLSearchParams(window.location.search).get("error");
+    const token = fragment.get("access_token");
+    if (!token && !failure) return;
+
+    const expectedState = store.get(sessionStorage, OAUTH_STATE_KEY);
+    const pendingSearch = store.get(sessionStorage, PENDING_SEARCH_KEY);
+    store.remove(sessionStorage, OAUTH_STATE_KEY);
+    store.remove(sessionStorage, PENDING_SEARCH_KEY);
+
+    if (token && expectedState && fragment.get("state") === expectedState) {
+      store.set(localStorage, TOKEN_KEY, token);
+    } else {
+      authMessage = failure ? "A autorização foi cancelada ou recusada." : "Resposta de autorização inválida; tente de novo.";
+    }
+    window.history.replaceState(null, "", window.location.pathname + pendingSearch);
+  })();
+
   const search = new URLSearchParams(window.location.search);
   const queryValue = name => search.get(name);
   const queryBool = (name, fallback = false) => !search.has(name)
@@ -63,6 +94,11 @@
     form: document.getElementById("config-form"),
     loadState: document.getElementById("load-state"),
     twitchChannel: document.getElementById("twitch-channel"),
+    redemptionClientId: document.getElementById("redemption-client-id"),
+    redemptionAuthorize: document.getElementById("redemption-authorize"),
+    redemptionClear: document.getElementById("redemption-clear"),
+    redemptionStatus: document.getElementById("redemption-status"),
+    redemptionRedirect: document.getElementById("redemption-redirect"),
     enable7TV: document.getElementById("enable-7tv"),
     enableBTTV: document.getElementById("enable-bttv"),
     enableFFZ: document.getElementById("enable-ffz"),
@@ -296,6 +332,11 @@
       ENABLE_7TV: elements.enable7TV.checked,
       ENABLE_BTTV: elements.enableBTTV.checked,
       ENABLE_FFZ: elements.enableFFZ.checked,
+      ENABLE_ME: elements.enableMe.checked,
+      ENABLE_ANNOUNCEMENTS: elements.enableAnnouncements.checked,
+      ENABLE_BITS: elements.enableBits.checked,
+      ENABLE_SUBSCRIPTIONS: elements.enableSubscriptions.checked,
+      ENABLE_FIRST_MESSAGE: elements.enableFirstMessage.checked,
       MAX_MESSAGES: maxMessages,
       CHAT_FONT_SIZE: chatFontSize,
       CHAT_FONT_FAMILY: chatFontFamily,
@@ -343,6 +384,8 @@
     });
     const url = new URL("chat.html", window.location.href);
     url.search = parameters.toString();
+    const token = store.get(localStorage, TOKEN_KEY);
+    url.hash = token ? new URLSearchParams({ rt: token }).toString() : "";
     return url.href;
   }
 
@@ -369,6 +412,92 @@
     setSaveStatus("URL copiada.", "success");
   }
 
+  // ===== Resgates de pontos: login direto na Twitch (implicit grant) =====
+  const redirectUri = window.location.origin + window.location.pathname;
+
+  function setRedemptionStatus(message, kind) {
+    elements.redemptionStatus.textContent = message;
+    elements.redemptionStatus.className = `redemption-status${kind ? ` status-${kind}` : ""}`;
+  }
+
+  function formatDuration(seconds) {
+    const days = Math.floor(seconds / 86400);
+    if (days >= 1) return `${days} ${days === 1 ? "dia" : "dias"}`;
+    const hours = Math.max(1, Math.floor(seconds / 3600));
+    return `${hours} ${hours === 1 ? "hora" : "horas"}`;
+  }
+
+  async function refreshRedemptionStatus() {
+    const token = store.get(localStorage, TOKEN_KEY);
+    elements.redemptionClear.hidden = !token;
+    if (!token) {
+      setRedemptionStatus(authMessage || "Resgates não autorizados.", authMessage ? "error" : "neutral");
+      return;
+    }
+
+    setRedemptionStatus("Verificando autorização …", "neutral");
+    try {
+      const response = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: `OAuth ${token}` } });
+      if (response.status === 401) {
+        store.remove(localStorage, TOKEN_KEY);
+        elements.redemptionClear.hidden = true;
+        setRedemptionStatus("A autorização expirou. Autorize de novo.", "error");
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const info = await response.json();
+      const scopeOk = Array.isArray(info.scopes) && info.scopes.includes("channel:read:redemptions");
+      const expires = Number(info.expires_in) > 0 ? ` Expira em cerca de ${formatDuration(info.expires_in)}.` : "";
+      const channel = normalizeChannel(elements.twitchChannel.value);
+      const mismatch = channel && info.login && channel !== String(info.login).toLowerCase()
+        ? ` Atenção: o canal acima é ${channel}, mas o token é de ${info.login}.` : "";
+      setRedemptionStatus(
+        scopeOk ? `Autorizado como ${info.login}.${expires}${mismatch}` : "O token não tem o escopo de resgates. Autorize de novo.",
+        scopeOk && !mismatch ? "success" : "error"
+      );
+    } catch {
+      setRedemptionStatus("Autorização salva, mas não foi possível verificá-la agora.", "neutral");
+    }
+  }
+
+  function startAuthorization() {
+    const clientId = elements.redemptionClientId.value.trim();
+    if (!/^[a-z0-9]{20,40}$/i.test(clientId)) {
+      setRedemptionStatus("Cole o Client ID do aplicativo Twitch (letras e números).", "error");
+      elements.redemptionClientId.focus();
+      return;
+    }
+    store.set(localStorage, CLIENT_ID_KEY, clientId);
+
+    let pendingSearch = "";
+    try {
+      pendingSearch = new URL(buildOverlayUrl(buildConfig())).search;
+    } catch { /* formulário incompleto: volta sem restaurar */ }
+    const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+    store.set(sessionStorage, OAUTH_STATE_KEY, state);
+    store.set(sessionStorage, PENDING_SEARCH_KEY, pendingSearch);
+
+    const authorize = new URL("https://id.twitch.tv/oauth2/authorize");
+    authorize.search = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: "token",
+      scope: "channel:read:redemptions",
+      state
+    }).toString();
+    window.location.assign(authorize.href);
+  }
+
+  elements.redemptionRedirect.textContent = redirectUri;
+  elements.redemptionClientId.value = store.get(localStorage, CLIENT_ID_KEY);
+  elements.redemptionAuthorize.addEventListener("click", startAuthorization);
+  elements.redemptionClear.addEventListener("click", () => {
+    store.remove(localStorage, TOKEN_KEY);
+    authMessage = "";
+    void refreshRedemptionStatus();
+    setSaveStatus("Autorização removida. Gere a URL de novo.", "neutral");
+  });
+
   elements.form.addEventListener("submit", handleSubmit);
   elements.copyUrl.addEventListener("click", copyUrl);
   elements.blockPrefixCommands.addEventListener("change", syncBlockedCommandsAvailability);
@@ -392,4 +521,5 @@
 
   applyMode();
   populateForm();
+  void refreshRedemptionStatus();
 })();

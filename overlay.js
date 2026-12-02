@@ -781,6 +781,141 @@ function connectRedemptionRelay() {
   };
 }
 
+// ===== Resgates direto da Twitch (EventSub no navegador, sem relay) =====
+// O token vem no fragmento da URL (#rt=...), que não é enviado a nenhum servidor.
+function readRedemptionToken() {
+  try {
+    const hash = String(window.location?.hash || "").replace(/^#/, "");
+    return String(new URLSearchParams(hash).get("rt") || "").replace(/^oauth:/i, "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function connectDirectRedemptions(token) {
+  const EVENTSUB_URL = "wss://eventsub.wss.twitch.tv/ws";
+  const REDEMPTION_TYPE = "channel.channel_points_custom_reward_redemption.add";
+  let upstream = null;
+  let reconnectTimer = null;
+  let reconnectDelay = 1000;
+  let identity = null;
+  let stopped = false;
+
+  const fatal = message => Object.assign(new Error(message), { fatal: true });
+
+  function report(message) {
+    addSystemNotice(`Resgates indisponíveis: ${message}`, "redemption-status-error");
+  }
+
+  async function validateToken() {
+    const response = await fetch("https://id.twitch.tv/oauth2/validate", {
+      headers: { Authorization: `OAuth ${token}` }
+    });
+    if (response.status === 401) {
+      throw fatal("o token expirou ou foi revogado. Autorize de novo no editor e gere uma nova URL.");
+    }
+    if (!response.ok) throw new Error(`não foi possível validar o token (HTTP ${response.status}).`);
+
+    const info = await response.json();
+    if (!Array.isArray(info.scopes) || !info.scopes.includes("channel:read:redemptions")) {
+      throw fatal("o token precisa do escopo channel:read:redemptions.");
+    }
+    if (String(info.login || "").toLowerCase() !== TWITCH_CHANNEL) {
+      throw fatal(`o token pertence a ${info.login || "outra conta"}, não ao canal ${TWITCH_CHANNEL}.`);
+    }
+    return info;
+  }
+
+  async function subscribe(sessionId) {
+    const response = await fetch("https://api.twitch.tv/helix/eventsub/subscriptions", {
+      method: "POST",
+      headers: {
+        "Client-Id": identity.client_id,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        type: REDEMPTION_TYPE,
+        version: "1",
+        condition: { broadcaster_user_id: identity.user_id },
+        transport: { method: "websocket", session_id: sessionId }
+      })
+    });
+    if (response.status === 401 || response.status === 403) {
+      throw fatal("a Twitch recusou a autorização. Autorize de novo no editor e gere uma nova URL.");
+    }
+    if (!response.ok) throw new Error(`falha ao assinar os resgates (HTTP ${response.status}).`);
+  }
+
+  function scheduleReconnect() {
+    if (stopped || reconnectTimer) return;
+    const delay = reconnectDelay;
+    reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      open();
+    }, delay);
+  }
+
+  function open(url = EVENTSUB_URL, isTransfer = false, previous = null) {
+    const socket = new WebSocket(url);
+    upstream = socket;
+    let keepaliveTimer = null;
+    const armKeepalive = seconds => {
+      clearTimeout(keepaliveTimer);
+      keepaliveTimer = setTimeout(() => socket.close(), (Number(seconds) || 10) * 1000 + 5000);
+    };
+
+    socket.onmessage = message => {
+      void (async () => {
+        let envelope;
+        try {
+          envelope = JSON.parse(message.data);
+        } catch {
+          return;
+        }
+        const type = envelope.metadata?.message_type;
+        if (type === "session_welcome") {
+          reconnectDelay = 1000;
+          armKeepalive(envelope.payload.session.keepalive_timeout_seconds);
+          if (previous && previous.readyState === 1) previous.close();
+          if (!isTransfer) {
+            identity = await validateToken();
+            await subscribe(envelope.payload.session.id);
+          }
+          addSystemNotice("Resgates de pontos conectados.", "redemption-status");
+        } else if (type === "session_keepalive") {
+          armKeepalive(envelope.payload?.session?.keepalive_timeout_seconds);
+        } else if (type === "session_reconnect") {
+          open(envelope.payload.session.reconnect_url, true, socket);
+        } else if (type === "notification" && envelope.metadata?.subscription_type === REDEMPTION_TYPE) {
+          const event = envelope.payload.event || {};
+          window.addTwitchRedemption({
+            user_name: event.user_name,
+            user_input: event.user_input,
+            reward: { id: event.reward?.id, title: event.reward?.title, cost: event.reward?.cost }
+          });
+        } else if (type === "revocation") {
+          stopped = true;
+          report(`a Twitch revogou a assinatura (${envelope.payload?.subscription?.status || "motivo desconhecido"}). Autorize de novo no editor.`);
+          socket.close();
+        }
+      })().catch(error => {
+        if (error.fatal) stopped = true;
+        report(error.message);
+        socket.close();
+      });
+    };
+    socket.onerror = () => {};
+    socket.onclose = () => {
+      clearTimeout(keepaliveTimer);
+      if (socket === upstream) scheduleReconnect();
+    };
+  }
+
+  open();
+}
+
 function showConnectionNotice(text, state) {
   let notice = chatBox.querySelector(".connection-notice");
   if (!notice) {
@@ -1015,7 +1150,9 @@ function connectTwitch() {
 
   if (TWITCH_CHANNEL) {
     connectTwitch();
-    connectRedemptionRelay();
+    const redemptionToken = readRedemptionToken();
+    if (redemptionToken && typeof fetch === "function") connectDirectRedemptions(redemptionToken);
+    else connectRedemptionRelay();
   } else {
     console.warn("[Twitch] Kein Kanal konfiguriert");
   }

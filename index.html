@@ -35,6 +35,34 @@
             </label>
           </section>
 
+          <section class="config-card wide-card redemption-card" aria-labelledby="redemptions-heading">
+            <div class="card-heading compact-heading">
+              <div>
+                <p class="section-kicker">Pontos do canal</p>
+                <h2 id="redemptions-heading">Resgates de pontos (sem relay)</h2>
+              </div>
+            </div>
+
+            <p class="redemption-help">
+              Para mostrar resgates, a Twitch exige a autorização da conta dona do canal. Cadastre
+              <code id="redemption-redirect">…</code> como <strong>OAuth Redirect URL</strong> no seu aplicativo em
+              <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a>,
+              cole o Client ID abaixo e clique em Autorizar.
+            </p>
+
+            <label class="field">
+              <span>Client ID do aplicativo Twitch</span>
+              <input id="redemption-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="Cole o Client ID aqui">
+            </label>
+
+            <div class="action-buttons">
+              <button id="redemption-authorize" class="button button-secondary" type="button">Autorizar com a Twitch</button>
+              <button id="redemption-clear" class="button button-secondary" type="button" hidden>Remover autorização</button>
+            </div>
+            <p id="redemption-status" class="redemption-status" role="status" aria-live="polite">Resgates não autorizados.</p>
+            <small class="redemption-help">A URL gerada passa a conter o token (só leitura de resgates). Não mostre essa URL na live. Os tokens expiram; quando acontecer, autorize de novo e gere outra URL.</small>
+          </section>
+
           <section class="config-card wide-card" aria-labelledby="message-types-heading">
             <div class="card-heading compact-heading">
               <div>
