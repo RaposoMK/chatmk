@@ -277,6 +277,29 @@
               </label>
             </div>
           </section>
+
+          <section class="config-card wide-card advanced-options">
+            <details>
+              <summary>Opções avançadas</summary>
+
+              <p class="redemption-help">
+                <strong>Colar um token de resgates.</strong> Use isto se você não consegue criar um aplicativo na Twitch.
+                Gere um token com o escopo <code>channel:read:redemptions</code> (e só ele) em um gerador de tokens de terceiros,
+                por exemplo twitchtokengenerator.com, e cole abaixo. Só faça isso se confiar no serviço usado.
+                Quem tiver o token consegue ler os resgates do canal.
+              </p>
+
+              <label class="field">
+                <span>Token de acesso</span>
+                <input id="manual-token" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token aqui">
+              </label>
+
+              <div class="action-buttons">
+                <button id="manual-token-save" class="button button-secondary" type="button">Usar este token</button>
+              </div>
+              <p id="manual-token-status" class="redemption-status" role="status" aria-live="polite"></p>
+            </details>
+          </section>
         </div>
 
         <div class="action-bar">
@@ -289,6 +312,7 @@
           </div>
           <div class="action-buttons">
             <button id="copy-url" class="button button-secondary" type="button" disabled>Copiar URL</button>
+            <button id="open-preview" class="button button-secondary" type="button">Abrir prévia</button>
             <button class="button button-primary" type="submit">Gerar URL</button>
           </div>
         </div>

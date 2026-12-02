@@ -11,6 +11,14 @@ O overlay conecta sozinho ao EventSub da Twitch usando uma autorização da cont
 
 A URL gerada termina em `#rt=...`, o token só de leitura de resgates (`channel:read:redemptions`). O fragmento depois do `#` não é enviado a nenhum servidor, mas quem tiver a URL consegue ler os resgates do canal: não mostre essa URL na live. O token expira; quando o overlay avisar, autorize de novo e gere outra URL. Sem `#rt=` na URL, o overlay usa o relay local (opção B).
 
+### Sem conseguir criar um aplicativo (opções avançadas)
+
+Se você não consegue criar um aplicativo na Twitch, abra **Opções avançadas** no fim do editor e cole um token com o escopo `channel:read:redemptions`, gerado em um serviço de terceiros. Gere a URL de novo depois de salvar o token.
+
+### Ver o chat no navegador
+
+No OBS o fundo é transparente. Em uma aba comum o fundo é branco e o texto do chat também, então ele some. Use o botão **Abrir prévia** do editor, ou acrescente `&preview=1` na URL, para ver com fundo escuro.
+
 ## Opção B: relay local
 
 O IRC público da Twitch não informa todos os resgates. O relay local usa EventSub com uma autorização da própria conta do canal e encaminha os eventos ao overlay; o token fica no servidor local, nunca na URL do OBS.

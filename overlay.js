@@ -80,6 +80,11 @@ if (urlParam("hideSubBadges") !== null) URL_CONFIG.HIDE_SUB_BADGES = urlBoolean(
 if (urlParam("hideGlobalBadge") !== null) URL_CONFIG.HIDE_GLOBAL_BADGE = urlBoolean(["hideGlobalBadge"], false);
 if (urlParam("hidePlatform") !== null) URL_CONFIG.HIDE_PLATFORM = urlBoolean(["hidePlatform"], false);
 if (urlParam("blockLinks") !== null) URL_CONFIG.BLOCK_LINKS = urlBoolean(["blockLinks"], false);
+
+// Prévia no navegador: fundo escuro para o texto branco aparecer (no OBS o fundo continua transparente).
+if (urlBoolean(["preview"], false) && typeof document !== "undefined" && document.body) {
+  document.body.style.backgroundColor = "#1b1d26";
+}
 if (urlParam("blockPrefixCommands") !== null) URL_CONFIG.BLOCK_ALL_PREFIX_COMMANDS = urlBoolean(["blockPrefixCommands"], false);
 
 const blockedUsers = splitUrlList(urlParam("blockedUsers", "blockUsers"));
@@ -772,7 +777,10 @@ function connectRedemptionRelay() {
   socket.onerror = () => {
     if (!redemptionRelayUnavailableNoticeShown) {
       console.info("[Resgates] Relay local indisponível; os resgates não serão exibidos.");
-      addSystemNotice("Resgates de pontos indisponíveis. Inicie o relay local.", "redemption-status-error");
+      // O aviso no chat só aparece para quem usa o relay (&relay=1 na URL).
+      if (urlBoolean(["relay"], false)) {
+        addSystemNotice("Resgates de pontos indisponíveis. Inicie o relay local.", "redemption-status-error");
+      }
       redemptionRelayUnavailableNoticeShown = true;
     }
   };
@@ -1154,7 +1162,8 @@ function connectTwitch() {
     if (redemptionToken && typeof fetch === "function") connectDirectRedemptions(redemptionToken);
     else connectRedemptionRelay();
   } else {
-    console.warn("[Twitch] Kein Kanal konfiguriert");
+    console.warn("[Twitch] Nenhum canal configurado");
+    addSystemNotice("Nenhum canal na URL. Gere a URL na página de configuração (index.html).", "redemption-status-error");
   }
 
 })();

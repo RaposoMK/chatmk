@@ -99,6 +99,10 @@
     redemptionClear: document.getElementById("redemption-clear"),
     redemptionStatus: document.getElementById("redemption-status"),
     redemptionRedirect: document.getElementById("redemption-redirect"),
+    manualToken: document.getElementById("manual-token"),
+    manualTokenSave: document.getElementById("manual-token-save"),
+    manualTokenStatus: document.getElementById("manual-token-status"),
+    openPreview: document.getElementById("open-preview"),
     enable7TV: document.getElementById("enable-7tv"),
     enableBTTV: document.getElementById("enable-bttv"),
     enableFFZ: document.getElementById("enable-ffz"),
@@ -416,8 +420,10 @@
   const redirectUri = window.location.origin + window.location.pathname;
 
   function setRedemptionStatus(message, kind) {
-    elements.redemptionStatus.textContent = message;
-    elements.redemptionStatus.className = `redemption-status${kind ? ` status-${kind}` : ""}`;
+    for (const target of [elements.redemptionStatus, elements.manualTokenStatus]) {
+      target.textContent = message;
+      target.className = `redemption-status${kind ? ` status-${kind}` : ""}`;
+    }
   }
 
   function formatDuration(seconds) {
@@ -488,6 +494,50 @@
     window.location.assign(authorize.href);
   }
 
+  async function saveManualToken() {
+    const token = elements.manualToken.value.replace(/^oauth:/i, "").trim();
+    if (!token) {
+      setRedemptionStatus("Cole o token primeiro.", "error");
+      return;
+    }
+    setRedemptionStatus("Verificando token …", "neutral");
+    try {
+      const response = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: `OAuth ${token}` } });
+      if (response.status === 401) {
+        setRedemptionStatus("A Twitch não aceitou esse token (inválido ou expirado).", "error");
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const info = await response.json();
+      if (!Array.isArray(info.scopes) || !info.scopes.includes("channel:read:redemptions")) {
+        setRedemptionStatus("Esse token não tem o escopo channel:read:redemptions.", "error");
+        return;
+      }
+      store.set(localStorage, TOKEN_KEY, token);
+      elements.manualToken.value = "";
+      authMessage = "";
+      await refreshRedemptionStatus();
+      setSaveStatus("Token salvo. Gere a URL de novo.", "success");
+    } catch {
+      setRedemptionStatus("Não foi possível verificar o token agora. Tente de novo.", "error");
+    }
+  }
+
+  function openPreview() {
+    try {
+      const preview = new URL(buildOverlayUrl(buildConfig()));
+      preview.searchParams.set("preview", "1");
+      elements.overlayUrl.value = buildOverlayUrl(buildConfig());
+      elements.copyUrl.disabled = false;
+      window.open(preview.href, "_blank", "noopener");
+    } catch (error) {
+      setSaveStatus(error.message || "Não foi possível abrir a prévia.", "error");
+      elements.twitchChannel.focus();
+    }
+  }
+
+  elements.manualTokenSave.addEventListener("click", saveManualToken);
+  elements.openPreview.addEventListener("click", openPreview);
   elements.redemptionRedirect.textContent = redirectUri;
   elements.redemptionClientId.value = store.get(localStorage, CLIENT_ID_KEY);
   elements.redemptionAuthorize.addEventListener("click", startAuthorization);

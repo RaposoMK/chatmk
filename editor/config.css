@@ -1369,3 +1369,18 @@ button:hover,
 .redemption-card .action-buttons .button + .button {
   margin-top: 8px;
 }
+
+.advanced-options summary {
+  color: #9ca4b5;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.advanced-options details[open] summary {
+  margin-bottom: 10px;
+}
+
+.action-bar .action-buttons #open-preview {
+  margin-bottom: 8px;
+}
