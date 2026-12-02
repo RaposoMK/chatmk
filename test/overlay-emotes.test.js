@@ -42,8 +42,13 @@ function loadOverlay(search, exportsSource) {
   context.window = { ...context, location: { origin: "https://multichat.example", search } };
   context.globalThis = context;
 
-  const filename = path.join(__dirname, "..", "overlay.js");
-  const source = `${fs.readFileSync(filename, "utf8")}\n${exportsSource}`;
+  const filename = path.join(__dirname, "..", "index.html");
+  const html = fs.readFileSync(filename, "utf8");
+  const overlayScript = html.match(/<script type="text\/plain" id="js-overlay">([\s\S]*?)<\/script>/);
+  assert.ok(overlayScript, "bloco js-overlay não encontrado em index.html");
+  const credits = html.match(/<script type="application\/json" id="credits">([\s\S]*?)<\/script>/);
+  context.__credits = credits ? credits[1] : "";
+  const source = `${overlayScript[1]}\n${exportsSource}`;
   vm.runInNewContext(source, context, { filename });
   return context.__overlayTest;
 }
@@ -144,7 +149,21 @@ test("overlay maps dev and supporter names to chat badges", () => {
   overlay.chatCreditRoles.set("sobrelibras", "dev");
   overlay.chatCreditRoles.set("botspammador_", "apoiador");
 
-  assert.match(overlay.getChatCreditBadgeHtml("SobreLibras"), /img\/dev\.png/);
-  assert.match(overlay.getChatCreditBadgeHtml("botspammador_"), /img\/apoiador\.png/);
+  assert.match(overlay.getChatCreditBadgeHtml("SobreLibras"), /class="credit-badge" src="data:image\/svg\+xml,[^"]+" alt="Dev"/i);
+  assert.match(overlay.getChatCreditBadgeHtml("botspammador_"), /class="credit-badge" src="data:image\/svg\+xml,/);
   assert.equal(overlay.getChatCreditBadgeHtml("outra_pessoa"), "");
+});
+
+test("index.html is a single page with editor and overlay and no external assets", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  for (const id of ["css-config", "css-overlay", "js-overlay", "js-config", "credits", "configmk", "chat"]) {
+    assert.ok(html.includes(`id="${id}"`), `falta id="${id}"`);
+  }
+  assert.doesNotMatch(html, /<(?:link|img|script|source|a)\b[^>]*\b(?:src|href)="(?!data:|https:\/\/|#|\$\{)[^"]+"/, "referência a arquivo local");
+  assert.doesNotMatch(html, /img\/[a-z_]+\.png/);
+});
+
+test("overlay does not run when the editor is requested", () => {
+  const overlay = loadOverlay("?twitch=cellbit&editor=1", "globalThis.__overlayTest = { sockets: WebSocket.instances.length };");
+  assert.equal(overlay.sockets, 0);
 });
