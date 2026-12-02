@@ -13,7 +13,7 @@ A URL gerada termina em `#rt=...`, o token só de leitura de resgates (`channel:
 
 ### Sem conseguir criar um aplicativo (opções avançadas)
 
-Se você não consegue criar um aplicativo na Twitch, abra **Opções avançadas** no fim do editor e cole um token com o escopo `channel:read:redemptions`, gerado em um serviço de terceiros. Gere a URL de novo depois de salvar o token.
+Todas as opções de resgates ficam em **Opções avançadas**, no fim do editor (Client ID de aplicativo ou token pronto). Se você não consegue criar um aplicativo na Twitch, cole um token com o escopo `channel:read:redemptions`, gerado em um serviço de terceiros. Gere a URL de novo depois de salvar o token.
 
 ### Ver o chat no navegador
 

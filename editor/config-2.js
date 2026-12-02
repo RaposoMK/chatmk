@@ -101,7 +101,6 @@
     redemptionRedirect: document.getElementById("redemption-redirect"),
     manualToken: document.getElementById("manual-token"),
     manualTokenSave: document.getElementById("manual-token-save"),
-    manualTokenStatus: document.getElementById("manual-token-status"),
     openPreview: document.getElementById("open-preview"),
     enable7TV: document.getElementById("enable-7tv"),
     enableBTTV: document.getElementById("enable-bttv"),
@@ -420,10 +419,8 @@
   const redirectUri = window.location.origin + window.location.pathname;
 
   function setRedemptionStatus(message, kind) {
-    for (const target of [elements.redemptionStatus, elements.manualTokenStatus]) {
-      target.textContent = message;
-      target.className = `redemption-status${kind ? ` status-${kind}` : ""}`;
-    }
+    elements.redemptionStatus.textContent = message;
+    elements.redemptionStatus.className = `redemption-status${kind ? ` status-${kind}` : ""}`;
   }
 
   function formatDuration(seconds) {
