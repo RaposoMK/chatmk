@@ -11,6 +11,10 @@ Overlay de chat da Twitch para o OBS, com editor para gerar a URL. Tudo fica em 
 
 O mesmo arquivo faz as duas coisas: sem parâmetros ele abre o editor; com `?twitch=canal` na URL ele abre o chat. Para voltar a editar uma URL já gerada, acrescente `&editor=1` no final dela.
 
+### Emblemas e paints de 7TV, BetterTTV e FrankerFaceZ
+
+Com **Usar 7TV**, **Usar BetterTTV** e **Usar FrankerFaceZ** ligados no editor, o chat também mostra os emblemas desses serviços ao lado dos emblemas da Twitch (e do emblema de dev/apoiador), e aplica o **paint** do 7TV (cor ou degradê do nome) em quem tiver um. Os dados são buscados em segundo plano, uma vez por usuário. Se algum serviço estiver fora do ar, a mensagem aparece normalmente, só sem o item. **Ocultar emblemas** também esconde esses emblemas.
+
 ### Ver o chat no navegador
 
 No OBS o fundo é transparente. Numa aba comum o fundo fica branco e o texto do chat também, então ele some. Use o botão **Abrir prévia** do editor ou acrescente `&preview=1` na URL para ver com fundo escuro.

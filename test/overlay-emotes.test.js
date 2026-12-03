@@ -167,3 +167,52 @@ test("overlay does not run when the editor is requested", () => {
   const overlay = loadOverlay("?twitch=cellbit&editor=1", "globalThis.__overlayTest = { sockets: WebSocket.instances.length };");
   assert.equal(overlay.sockets, 0);
 });
+
+test("7TV colors and paints become CSS", () => {
+  const overlay = loadOverlay(
+    "?twitch=cellbit&7tv=false&bttv=false&ffz=false",
+    "globalThis.__overlayTest = { sevenTvColor, sevenTvPaintStyle };"
+  );
+
+  assert.equal(overlay.sevenTvColor(-16776961), "rgba(255, 0, 0, 1)");
+  assert.equal(overlay.sevenTvColor(0x00ff0080), "rgba(0, 255, 0, 0.502)");
+
+  const linear = overlay.sevenTvPaintStyle({
+    function: "LINEAR_GRADIENT",
+    angle: 90,
+    repeat: false,
+    stops: [{ at: 0, color: -16776961 }, { at: 1, color: 0x0000ffff }],
+    shadows: [{ x_offset: 1, y_offset: 2, radius: 3, color: 255 }]
+  });
+  assert.equal(linear.image, "linear-gradient(90deg, rgba(255, 0, 0, 1) 0%, rgba(0, 0, 255, 1) 100%)");
+  assert.equal(linear.filter, "drop-shadow(1px 2px 3px rgba(0, 0, 0, 1))");
+
+  assert.equal(overlay.sevenTvPaintStyle({ function: "URL", image_url: "http://inseguro.example/x.png" }), null);
+  assert.equal(overlay.sevenTvPaintStyle({ function: "URL", image_url: "https://cdn.7tv.app/paint/x.webp" }).size, "cover");
+  assert.equal(overlay.sevenTvPaintStyle({ color: -16776961 }).color, "rgba(255, 0, 0, 1)");
+  assert.equal(overlay.sevenTvPaintStyle(null), null);
+});
+
+test("BetterTTV and FrankerFaceZ badge lists are indexed by Twitch user id", () => {
+  const overlay = loadOverlay(
+    "?twitch=cellbit&7tv=false&bttv=false&ffz=false",
+    "globalThis.__overlayTest = { indexBttvBadges, indexFfzBadges, bttvBadgesByUser, ffzBadgesByUser };"
+  );
+
+  overlay.indexBttvBadges([
+    { providerId: "123", badge: { description: "Dev", svg: "https://cdn.betterttv.net/badge.svg" } },
+    { providerId: "456", badge: { description: "Ruim", svg: "javascript:alert(1)" } }
+  ]);
+  assert.equal(overlay.bttvBadgesByUser.get("123").title, "Dev");
+  assert.equal(overlay.bttvBadgesByUser.has("456"), false);
+
+  overlay.indexFfzBadges({
+    badges: [{ id: 1, title: "Dev FFZ", color: "#755000", urls: { 1: "//cdn.frankerfacez.com/badge/1/1", 4: "//cdn.frankerfacez.com/badge/1/4" } }],
+    users: { 1: [123, 789], 2: [123] }
+  });
+  const badges = overlay.ffzBadgesByUser.get("123");
+  assert.equal(badges.length, 1);
+  assert.equal(badges[0].url, "https://cdn.frankerfacez.com/badge/1/4");
+  assert.equal(badges[0].color, "#755000");
+  assert.equal(overlay.ffzBadgesByUser.has("789"), true);
+});

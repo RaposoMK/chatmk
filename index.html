@@ -723,10 +723,20 @@ body {
     margin-right: 2px;
 }
 
+.badge-group {
+    display: inline;
+}
+
+.cosmetic-badge {
+    width: auto;
+    max-width: 2.4em;
+    object-fit: contain;
+}
+
 .credit-badge {
     width: 1.15em;
     height: 1.15em;
-    margin: 0 3px;
+    margin: 0 2px 0 0;
     object-fit: contain;
     vertical-align: -0.18em;
 }
@@ -855,21 +865,21 @@ body {
               <input id="enable-7tv" type="checkbox">
               <span>
                 <strong>Usar 7TV</strong>
-                <small>Carrega automaticamente emotes globais e do canal da 7TV.</small>
+                <small>Carrega emotes globais e do canal, e também os emblemas e os paints (cores animadas do nome) dos usuários.</small>
               </span>
             </label>
             <label class="switch-row">
               <input id="enable-bttv" type="checkbox">
               <span>
                 <strong>Usar BetterTTV</strong>
-                <small>Carrega automaticamente emotes globais e do canal da BetterTTV.</small>
+                <small>Carrega emotes globais e do canal, e também os emblemas dos usuários.</small>
               </span>
             </label>
             <label class="switch-row">
               <input id="enable-ffz" type="checkbox">
               <span>
                 <strong>Usar FrankerFaceZ</strong>
-                <small>Carrega automaticamente emotes globais e do canal da FrankerFaceZ.</small>
+                <small>Carrega emotes globais e do canal, e também os emblemas dos usuários.</small>
               </span>
             </label>
             </div>
@@ -1302,12 +1312,15 @@ function loadChatCredits() {
 function applyChatCreditBadges() {
   chatBox.querySelectorAll(".message[data-user]").forEach(message => {
     const username = message.dataset.user;
-    const userElement = message.querySelector(".username");
-    if (!userElement || message.querySelector(".credit-badge")) return;
+    const group = message.querySelector(".badge-group");
+    if (!group || message.querySelector(".credit-badge")) return;
 
     const badgeHtml = getChatCreditBadgeHtml(username);
     if (!badgeHtml) return;
-    userElement.insertAdjacentHTML("afterend", badgeHtml);
+    // O emblema de crédito fica junto dos outros, antes dos emblemas de 7TV/BTTV/FFZ.
+    const firstCosmetic = group.querySelector(".cosmetic-badge");
+    if (firstCosmetic) firstCosmetic.insertAdjacentHTML("beforebegin", badgeHtml);
+    else group.insertAdjacentHTML("beforeend", badgeHtml);
   });
 }
 
@@ -1316,6 +1329,223 @@ function getChatCreditBadgeHtml(username) {
   if (!role) return "";
   const label = role === "dev" ? "Dev" : "Apoiador";
   return `<img class="credit-badge" src="${BUILT_IN_IMAGES[role]}" alt="${label}" title="${label}">`;
+}
+
+// ===== Emblemas e paints de usuários (7TV, BetterTTV e FrankerFaceZ) =====
+// Tudo é carregado em segundo plano: se alguma API falhar, a mensagem aparece normalmente, sem o item.
+const COSMETICS_CACHE_LIMIT = 500;
+const sevenTvUserCosmetics = new Map();   // id da Twitch -> Promise<{ badge, paint } | null>
+const sevenTvCosmeticItems = new Map();   // id do cosmético -> Promise<item | null>
+const bttvBadgesByUser = new Map();       // id da Twitch -> { url, title }
+const ffzBadgesByUser = new Map();        // id da Twitch -> [{ url, title, color }]
+let thirdPartyBadgesPromise = null;
+
+function rememberLimited(map, key, value) {
+  map.set(key, value);
+  if (map.size > COSMETICS_CACHE_LIMIT) map.delete(map.keys().next().value);
+  return value;
+}
+
+function isHttpsUrl(value) {
+  return typeof value === "string" && /^https:\/\/[^\s"'()<>]+$/.test(value);
+}
+
+// O 7TV guarda cores como um inteiro RGBA de 32 bits.
+function sevenTvColor(value) {
+  const number = Number(value) >>> 0;
+  const alpha = Math.round(((number & 255) / 255) * 1000) / 1000;
+  return `rgba(${(number >>> 24) & 255}, ${(number >>> 16) & 255}, ${(number >>> 8) & 255}, ${alpha})`;
+}
+
+function sevenTvBadgeUrl(id) {
+  return `https://cdn.7tv.app/badge/${encodeURIComponent(id)}/3x.webp`;
+}
+
+// Converte um paint do 7TV em estilos CSS para o nome do usuário.
+function sevenTvPaintStyle(paint) {
+  if (!paint) return null;
+
+  const stops = (Array.isArray(paint.stops) ? paint.stops : [])
+    .map(stop => `${sevenTvColor(stop.color)} ${Math.round(Number(stop.at) * 10000) / 100}%`)
+    .join(", ");
+  const repeating = paint.repeat ? "repeating-" : "";
+  const kind = String(paint.function || "").toUpperCase().replace(/-/g, "_");
+  const style = {};
+
+  if (kind === "LINEAR_GRADIENT" && stops) {
+    style.image = `${repeating}linear-gradient(${Number(paint.angle) || 0}deg, ${stops})`;
+  } else if (kind === "RADIAL_GRADIENT" && stops) {
+    style.image = `${repeating}radial-gradient(${paint.shape === "ellipse" ? "ellipse" : "circle"}, ${stops})`;
+  } else if (kind === "URL" && isHttpsUrl(paint.image_url)) {
+    style.image = `url("${paint.image_url}")`;
+    style.size = "cover";
+  } else if (paint.color) {
+    style.color = sevenTvColor(paint.color);
+  } else {
+    return null;
+  }
+
+  const shadows = (Array.isArray(paint.shadows) ? paint.shadows : [])
+    .map(shadow => `drop-shadow(${Number(shadow.x_offset) || 0}px ${Number(shadow.y_offset) || 0}px ${Number(shadow.radius) || 0}px ${sevenTvColor(shadow.color)})`)
+    .join(" ");
+  if (shadows) style.filter = shadows;
+  return style;
+}
+
+function applySevenTvPaint(element, paint) {
+  const userElement = element.querySelector(".username");
+  const style = sevenTvPaintStyle(paint);
+  if (!userElement || !style) return;
+
+  userElement.classList.add("has-paint");
+  userElement.style.textShadow = "none";
+  if (style.image) {
+    userElement.style.backgroundImage = style.image;
+    if (style.size) userElement.style.backgroundSize = style.size;
+    userElement.style.webkitBackgroundClip = "text";
+    userElement.style.backgroundClip = "text";
+    userElement.style.webkitTextFillColor = "transparent";
+    userElement.style.color = "transparent";
+  } else if (style.color) {
+    userElement.style.color = style.color;
+  }
+  if (style.filter) userElement.style.filter = style.filter;
+}
+
+async function fetchSevenTvCosmeticItems(ids) {
+  const query = "query GetCosmetics($list: [ObjectID!]) { cosmetics(list: $list) { " +
+    "paints { id name function color angle shape image_url repeat stops { at color } shadows { x_offset y_offset radius color } } " +
+    "badges { id name tooltip } } }";
+  const response = await fetch("https://7tv.io/v3/gql", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ operationName: "GetCosmetics", variables: { list: ids }, query })
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+  const cosmetics = (await response.json())?.data?.cosmetics || {};
+  const items = new Map();
+  for (const paint of cosmetics.paints || []) items.set(paint.id, { type: "paint", data: paint });
+  for (const badge of cosmetics.badges || []) {
+    items.set(badge.id, { type: "badge", data: { url: sevenTvBadgeUrl(badge.id), title: badge.tooltip || badge.name || "7TV" } });
+  }
+  return items;
+}
+
+function loadSevenTvCosmeticItems(ids) {
+  const missing = ids.filter(id => !sevenTvCosmeticItems.has(id));
+  if (missing.length) {
+    const request = fetchSevenTvCosmeticItems(missing);
+    for (const id of missing) {
+      rememberLimited(sevenTvCosmeticItems, id, request.then(items => items.get(id) || null).catch(() => null));
+    }
+  }
+  return Promise.all(ids.map(id => sevenTvCosmeticItems.get(id)));
+}
+
+async function fetchSevenTvUserCosmetics(twitchUserId) {
+  const response = await fetch(`https://7tv.io/v3/users/twitch/${encodeURIComponent(twitchUserId)}`);
+  if (!response.ok) return null; // 404: a pessoa não tem conta no 7TV
+
+  const style = (await response.json())?.user?.style || {};
+  const ids = [style.paint_id, style.badge_id].filter(id => typeof id === "string" && id && !/^0+$/.test(id));
+  if (!ids.length) return null;
+
+  const items = await loadSevenTvCosmeticItems(ids);
+  const result = { badge: null, paint: null };
+  for (const item of items) {
+    if (item?.type === "paint") result.paint = item.data;
+    if (item?.type === "badge") result.badge = item.data;
+  }
+  return result.badge || result.paint ? result : null;
+}
+
+function getSevenTvUserCosmetics(twitchUserId) {
+  if (!sevenTvUserCosmetics.has(twitchUserId)) {
+    rememberLimited(sevenTvUserCosmetics, twitchUserId, fetchSevenTvUserCosmetics(twitchUserId).catch(() => null));
+  }
+  return sevenTvUserCosmetics.get(twitchUserId);
+}
+
+// BetterTTV: lista [{ providerId (id da Twitch), badge: { description, svg } }]
+function indexBttvBadges(list) {
+  for (const entry of Array.isArray(list) ? list : []) {
+    if (entry?.providerId && isHttpsUrl(entry.badge?.svg)) {
+      bttvBadgesByUser.set(String(entry.providerId), { url: entry.badge.svg, title: entry.badge.description || "BetterTTV" });
+    }
+  }
+}
+
+// FrankerFaceZ: { badges: [{ id, title, color, urls }], users: { idDoEmblema: [idsDaTwitch] } }
+function indexFfzBadges(data) {
+  const badgeById = new Map();
+  for (const badge of Array.isArray(data?.badges) ? data.badges : []) {
+    const urls = badge.urls || {};
+    const url = normalizeFfzUrl(String(urls["4"] || urls["2"] || urls["1"] || badge.image || ""));
+    if (isHttpsUrl(url)) {
+      badgeById.set(String(badge.id), {
+        url,
+        title: badge.title || badge.name || "FrankerFaceZ",
+        color: /^#[0-9a-f]{3,8}$/i.test(String(badge.color || "")) ? badge.color : ""
+      });
+    }
+  }
+  for (const [badgeId, userIds] of Object.entries(data?.users || {})) {
+    const badge = badgeById.get(String(badgeId));
+    if (!badge || !Array.isArray(userIds)) continue;
+    for (const userId of userIds) {
+      const key = String(userId);
+      const list = ffzBadgesByUser.get(key) || [];
+      list.push(badge);
+      ffzBadgesByUser.set(key, list);
+    }
+  }
+}
+
+function loadThirdPartyBadges() {
+  if (!thirdPartyBadgesPromise) {
+    const tasks = [];
+    if (ENABLE_BTTV) {
+      tasks.push(fetch("https://api.betterttv.net/3/cached/badges")
+        .then(response => response.json()).then(indexBttvBadges).catch(() => {}));
+    }
+    if (ENABLE_FFZ) {
+      tasks.push(fetch("https://api.frankerfacez.com/v1/badges/ids")
+        .then(response => response.json()).then(indexFfzBadges).catch(() => {}));
+    }
+    thirdPartyBadgesPromise = Promise.all(tasks);
+  }
+  return thirdPartyBadgesPromise;
+}
+
+function cosmeticBadgeHtml(badge) {
+  const background = badge.color ? ` style="background-color:${badge.color};border-radius:3px"` : "";
+  return `<img class="badge cosmetic-badge" src="${escapeHtml(badge.url)}" alt="" title="${escapeHtml(badge.title)}"${background}>`;
+}
+
+// Chamada depois que a mensagem entra no chat: acrescenta emblemas e paint quando os dados chegam.
+function decorateMessageCosmetics(element, twitchUserId) {
+  const userId = String(twitchUserId || "").trim();
+  if (!userId || typeof fetch !== "function") return;
+  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ) return;
+
+  Promise.all([
+    ENABLE_7TV ? getSevenTvUserCosmetics(userId) : null,
+    ENABLE_BTTV || ENABLE_FFZ ? loadThirdPartyBadges() : null
+  ]).then(([sevenTv]) => {
+    if (!element.isConnected) return;
+
+    if (SHOW_BADGES) {
+      const badges = [];
+      if (sevenTv?.badge) badges.push(sevenTv.badge);
+      if (ENABLE_BTTV && bttvBadgesByUser.has(userId)) badges.push(bttvBadgesByUser.get(userId));
+      if (ENABLE_FFZ) badges.push(...(ffzBadgesByUser.get(userId) || []));
+      const group = element.querySelector(".badge-group");
+      if (group && badges.length) group.insertAdjacentHTML("beforeend", badges.map(cosmeticBadgeHtml).join(""));
+    }
+    if (sevenTv?.paint) applySevenTvPaint(element, sevenTv.paint);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }).catch(() => {});
 }
 
 // ===== Twitch-Badges laden =====
@@ -2101,16 +2331,18 @@ function addMessage(user, text, platform, twitchEmotes = null, nameColor = "#fff
       : "";
   const creditBadgeHtml = getChatCreditBadgeHtml(user);
   const usernameHtml = presentation.action
-    ? `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}</span>${creditBadgeHtml}`
-    : `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}:</span>${creditBadgeHtml}`;
+    ? `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}</span>`
+    : `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}:</span>`;
 
+  // Todos os emblemas (Twitch, crédito, 7TV, BTTV, FFZ) ficam juntos neste grupo, antes do nome.
   el.innerHTML =
-  `   ${SHOW_BADGES ? badgesHtml : ""}
+  `   <span class="badge-group">${SHOW_BADGES ? badgesHtml : ""}${creditBadgeHtml}</span>
    ${eventLabel}
    ${usernameHtml}
    <span class="message-text" style="color:${messageColor}">${renderedText}</span>`;
 
   appendChatElement(el);
+  decorateMessageCosmetics(el, presentation.userId);
 }
 
 
@@ -2196,7 +2428,7 @@ function connectTwitch() {
             tags.color || "#ffffff",
             buildTwitchBadgesHtml(tags),
             tags.id || null,
-            { subscription: true }
+            { subscription: true, userId: tags["user-id"] || "" }
           );
         } else {
           addSystemNotice(`${notice.user} ${notice.text}`, eventType);
@@ -2214,6 +2446,7 @@ function connectTwitch() {
         const user = tags["display-name"] || message.prefix.split("!")[0];
         const presentation = getTwitchMessagePresentation(tags, message.trailing);
         presentation.firstMessage = ENABLE_FIRST_MESSAGE && tags["first-msg"] === "1";
+        presentation.userId = tags["user-id"] || "";
         const text = presentation.text;
         const msgId = tags["id"] || null;
         if (tags["custom-reward-id"] && text) {
