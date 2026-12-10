@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay Combinado</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+  }
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+  #aviso {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 12px 16px;
+    font: 16px/1.4 sans-serif;
+    color: #fff;
+    background: rgba(200, 0, 0, 0.85);
+    border-radius: 8px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div id="aviso"></div>
+
+<script>
+  // Lê os códigos da URL: ?sounds=[valor a]&stream=[valor b]
+  const params = new URLSearchParams(window.location.search);
+
+  // Aceita só letras, números, hífen e underline, em uma ou mais partes
+  // separadas por "/" (o link do Sound Alerts tem duas partes).
+  // Isso evita links quebrados ou maliciosos.
+  function limpar(valor) {
+    if (!valor) return null;
+    valor = valor.trim().replace(/^\/+|\/+$/g, ""); // tira "/" sobrando no começo e no fim
+    return /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(valor) ? valor : null;
+  }
+
+  const sounds = limpar(params.get("sounds"));
+  const stream = limpar(params.get("stream"));
+
+  const fontes = [];
+  if (stream) fontes.push("https://streamlabs.com/alert-box/v3/" + stream);
+  if (sounds) fontes.push("https://source.soundalerts.com/overlay/" + sounds);
+
+  if (fontes.length === 0) {
+    const aviso = document.getElementById("aviso");
+    aviso.textContent = "Nenhum código válido na URL. Use ?sounds=CODIGO&stream=CODIGO";
+    aviso.style.display = "block";
+  }
+
+  // Cria um iframe para cada fonte, um em cima do outro
+  fontes.forEach(function (url) {
+    const frame = document.createElement("iframe");
+    frame.src = url;
+    frame.allow = "autoplay; encrypted-media";
+    frame.setAttribute("allowtransparency", "true");
+    document.body.appendChild(frame);
+  });
+</script>
+</body>
+</html>
