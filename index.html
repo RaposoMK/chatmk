@@ -8,6 +8,20 @@
 
   Para ter a sua própria versão: baixe este arquivo, abra no navegador ou publique (ex.: GitHub Pages).
   Para trocar a lista de devs/apoiadores, edite o bloco <script id="credits"> perto do fim do arquivo.
+
+  ----------------------------------------------------------------------------------------------
+  CRÉDITOS E LICENÇA
+  Este projeto é baseado no "multi-chat-overlay" de romestylez:
+    https://github.com/romestylez/multi-chat-overlay
+  e, como obra derivada, é distribuído sob a GNU Affero General Public License v3.0 (AGPL-3.0),
+  a mesma licença do projeto original. O texto completo está no arquivo LICENSE do repositório.
+
+  Código-fonte deste projeto: https://github.com/RaposoMK/chatmk
+
+  Modificado por RaposoMK em 2026: editor e overlay em um único arquivo, resgates de pontos via
+  EventSub direto no navegador, emblemas e paints de 7TV/BetterTTV/FrankerFaceZ, novo visual do
+  editor e demais ajustes. Veja o histórico de commits do repositório para os detalhes.
+  ----------------------------------------------------------------------------------------------
 -->
 <html lang="pt-BR">
 <head>
@@ -492,6 +506,17 @@
 
     .button-secondary { border-color: var(--border-strong); background: var(--surface-3); }
     .button-secondary:hover:not(:disabled) { background: #35353d; }
+
+    /* ----- Créditos ----- */
+    .credits-footer {
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .credits-footer a { color: var(--accent-text); }
 
     /* ----- Celular ----- */
     @media (max-width: 640px) {
@@ -1074,6 +1099,12 @@ body {
             </details>
           </section>
         </div>
+
+        <p class="credits-footer">
+          Baseado no <a href="https://github.com/romestylez/multi-chat-overlay" target="_blank" rel="noopener">multi-chat-overlay</a>
+          de romestylez, sob a licença AGPL-3.0.
+          <a href="https://github.com/RaposoMK/chatmk" target="_blank" rel="noopener">Código-fonte do ChatMK</a>.
+        </p>
 
         <div class="action-bar">
           <div>

@@ -2,6 +2,8 @@
   "name": "multi-chat-overlay-redemption-relay",
   "version": "1.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
+  "repository": "github:RaposoMK/chatmk",
   "scripts": {
     "start:redemptions": "node redemption-relay.js",
     "test": "node --test"

@@ -2,6 +2,8 @@
 
 Overlay de chat da Twitch para o OBS, com editor para gerar a URL. Tudo fica em **um único arquivo: `index.html`**.
 
+> Baseado no [multi-chat-overlay](https://github.com/romestylez/multi-chat-overlay) de **romestylez**. Veja [Créditos e licença](#créditos-e-licença).
+
 ## Como usar
 
 1. Baixe o `index.html` (ou clone o repositório) e abra no navegador. Você vê o **editor**.
@@ -81,3 +83,11 @@ Sem `#rt=` na URL, o overlay tenta o relay local em `ws://127.0.0.1:8765`. O avi
 - `redemption-relay.js`, `package.json`, `package-lock.json`: relay opcional dos resgates e dependências dele.
 - `test/`: testes.
 - `README.md`: este guia.
+
+## Créditos e licença
+
+O ChatMK é baseado no [**multi-chat-overlay**](https://github.com/romestylez/multi-chat-overlay), criado por **romestylez**. Obrigado pelo projeto original.
+
+Como obra derivada, o ChatMK é distribuído sob a mesma licença do original, a **GNU Affero General Public License v3.0 (AGPL-3.0)**. O texto completo está em [`LICENSE`](LICENSE). Na prática, quem usar, modificar ou publicar este projeto (inclusive hospedando uma versão modificada na web) precisa manter a mesma licença, manter estes créditos e disponibilizar o código-fonte da sua versão. O `index.html` já inclui no cabeçalho e no rodapé do editor o link para o projeto original e para o código-fonte.
+
+**Modificações feitas neste projeto (2026):** editor e overlay juntos em um único `index.html`, resgates de pontos direto no navegador via EventSub, emblemas e paints de 7TV, BetterTTV e FrankerFaceZ, emblema de dev/apoiador junto dos outros emblemas, correção das opções de mensagens na URL gerada e novo visual do editor.
