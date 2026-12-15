@@ -33,504 +33,98 @@
 
   <!-- Estilo do EDITOR (ligado só no modo editor) -->
   <style id="css-config" media="not all">
-    /* ============ EDITOR: tema escuro, em tons de roxo da Twitch ============ */
-    :root {
-      color-scheme: dark;
-      --bg: #0e0e10;
-      --surface: #18181b;
-      --surface-2: #1f1f23;
-      --surface-3: #2a2a30;
-      --border: #2e2e35;
-      --border-strong: #42424c;
-      --text: #efeff1;
-      --muted: #a8a8b3;
-      --accent: #9147ff;
-      --accent-strong: #772ce8;
-      --accent-soft: rgba(145, 71, 255, 0.16);
-      --accent-text: #c9a8ff;
-      --success: #4ade80;
-      --danger: #f87171;
-    }
+    /* ===== EDITOR: CSS básico ===== */
 
-    *, *::before, *::after { box-sizing: border-box; }
-
-    [hidden], .hidden { display: none !important; }
-
+    /* Fundo da página. Para usar uma imagem (por exemplo um logo), troque a linha
+       "background" por:  background: #0e0e10 url("ENDERECO-DA-IMAGEM") center / cover fixed no-repeat; */
     body {
-      min-height: 100vh;
       margin: 0;
-      color: var(--text);
-      background:
-        radial-gradient(900px 420px at 50% -80px, rgba(145, 71, 255, 0.22), transparent 70%),
-        var(--bg);
-      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      padding: 24px 12px;
+      background: #0e0e10;
+      color: #efeff1;
+      font: 16px/1.4 Arial, Helvetica, sans-serif;
     }
 
-    .page-shell {
-      width: min(100%, 780px);
-      margin: 0 auto;
-      padding: 40px 16px 0;
-    }
-
-    /* ----- Cabeçalho ----- */
-    .hero {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: clamp(2rem, 6vw, 2.75rem);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #d8c2ff 0%, #9147ff 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero-copy {
-      margin: 6px 0 0;
-      color: var(--muted);
-    }
-
-    .state-pill {
-      padding: 5px 12px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: var(--muted);
-      background: var(--surface);
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .state-pill.state-success { color: var(--success); border-color: rgba(74, 222, 128, 0.35); }
-    .state-pill.state-error { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
-
-    /* ----- Cartões ----- */
-    .section-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .config-card {
+    .box {
+      max-width: 560px;
+      margin: 0 auto 16px;
       padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: var(--surface);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.28);
+      background: #1f1f23;
+      border: 1px solid #3a3a42;
+      border-radius: 8px;
     }
 
-    .card-heading {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    h2 { margin: 22px 0 8px; font-size: 15px; color: #bf94ff; }
 
-    .card-heading h2 {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
+    label { display: block; margin: 8px 0; }
 
-    .section-kicker {
-      margin: 0 0 2px;
-      color: var(--accent-text);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-    }
+    .hint { color: #a1a1aa; font-size: 13px; }
+    p { margin: 6px 0; }
 
-    .platform-mark {
-      flex: 0 0 auto;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 5px var(--accent-soft);
-    }
-
-    /* ----- Campos ----- */
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .field > span,
-    .field > label,
-    .color-settings > span {
-      color: #dcdce3;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .field small,
-    .field-hint {
-      color: var(--muted);
-      font-size: 0.78rem;
-      line-height: 1.45;
+    /* Caixa de marcar: azul quando marcada, normal quando desmarcada */
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0 8px 0 0;
+      vertical-align: middle;
+      accent-color: #2f7bf6;
+      cursor: pointer;
     }
 
     input[type="text"],
     input[type="number"],
-    input[type="url"],
     input[type="password"],
+    input[type="url"],
     select,
     textarea {
+      box-sizing: border-box;
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      background: var(--bg);
+      margin-top: 4px;
+      padding: 8px;
+      background: #18181b;
+      color: inherit;
+      border: 1px solid #3a3a42;
+      border-radius: 4px;
       font: inherit;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    textarea { min-height: 104px; resize: vertical; }
+    input[type="color"] { width: 60px; height: 36px; margin-top: 4px; padding: 2px; background: #18181b; border: 1px solid #3a3a42; }
 
-    input:focus,
-    select:focus,
-    textarea:focus {
-      border-color: var(--accent);
-      outline: none;
-      box-shadow: 0 0 0 3px var(--accent-soft);
+    .row { display: flex; gap: 12px; }
+    .row > label { flex: 1; }
+
+    #preview {
+      padding: 12px;
+      background: #0b0b0d;
+      border: 1px solid #3a3a42;
+      border-radius: 4px;
     }
 
-    ::placeholder { color: #6e6e79; }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-
-    .range-label {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .range-label output {
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    input[type="color"] {
-      width: 52px;
-      height: 42px;
-      padding: 3px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
-      cursor: pointer;
-    }
-
-    .color-input-row {
-      display: grid;
-      grid-template-columns: 52px minmax(0, 1fr);
-      gap: 10px;
-    }
-
-    .color-settings {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 18px;
-    }
-
-    .field-grid,
-    .filter-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .filter-grid { margin-bottom: 14px; }
-
-    /* ----- Opções liga/desliga, com a descrição embaixo ----- */
-    .switch-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .switch-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-2);
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .switch-row:hover { border-color: var(--border-strong); }
-
-    .switch-row:has(input:checked) {
-      border-color: rgba(145, 71, 255, 0.55);
-      background: var(--accent-soft);
-    }
-
-    .switch-row > span {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .switch-row strong {
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-
-    .switch-row small {
-      color: var(--muted);
-      font-size: 0.8rem;
-      line-height: 1.4;
-    }
-
-    .switch-row input[type="checkbox"] {
-      appearance: none;
-      -webkit-appearance: none;
-      position: relative;
-      flex: 0 0 auto;
-      width: 38px;
-      height: 22px;
-      margin: 0;
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      background: var(--surface-3);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .switch-row input[type="checkbox"]::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #d4d4da;
-      transition: transform 0.15s, background 0.15s;
-    }
-
-    .switch-row input[type="checkbox"]:checked {
-      border-color: var(--accent);
-      background: var(--accent);
-    }
-
-    .switch-row input[type="checkbox"]:checked::after {
-      background: #fff;
-      transform: translateX(16px);
-    }
-
-    .switch-row input[type="checkbox"]:focus-visible {
-      outline: 2px solid var(--accent-text);
-      outline-offset: 2px;
-    }
-
-    .text-shadow-row { margin-top: 16px; }
-
-    code {
-      padding: 1px 6px;
-      border-radius: 6px;
-      color: var(--accent-text);
-      background: var(--bg);
-      font-size: 0.85em;
-    }
-
-    /* ----- Pré-visualização ao vivo ----- */
-    .chat-preview-wrap { margin-top: 18px; }
-
-    .preview-label {
-      display: block;
-      margin-bottom: 8px;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .chat-preview {
-      padding: 18px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    button {
+      padding: 8px 14px;
+      background: #2f7bf6;
       color: #fff;
-      background: linear-gradient(120deg, #5d6574 0%, #2c323d 50%, #0a0c10 100%);
-      overflow: hidden;
-      word-break: break-word;
-    }
-
-    .preview-message { line-height: 1.5; }
-    .preview-message + .preview-message { margin-top: 2px; }
-
-    .preview-platform-icon { display: none; }
-
-    .preview-badge {
-      display: inline-block;
-      height: 0.9em;
-      margin-right: 2px;
-      vertical-align: middle;
-    }
-
-    .preview-username {
-      margin-right: 2px;
-      font-weight: inherit;
-    }
-
-    .twitch-preview-name { color: #bda6ff; }
-
-    .chat-preview.text-shadow-enabled {
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.8);
-    }
-
-    /* ----- Opções avançadas (resgates de pontos) ----- */
-    .advanced-options summary {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .advanced-options summary::-webkit-details-marker { display: none; }
-
-    .advanced-options summary::before {
-      content: "▸";
-      color: var(--accent-text);
-      transition: transform 0.15s;
-    }
-
-    .advanced-options details[open] summary { margin-bottom: 16px; }
-    .advanced-options details[open] summary::before { transform: rotate(90deg); }
-
-    .redemption-help {
-      display: block;
-      margin: 0 0 12px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      line-height: 1.55;
-    }
-
-    .redemption-help strong { color: var(--text); }
-    .redemption-help a { color: var(--accent-text); }
-    .redemption-help code { word-break: break-all; }
-
-    .advanced-options .field { margin-bottom: 10px; }
-    .advanced-options .action-buttons { margin-bottom: 20px; }
-
-    .redemption-status {
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-
-    .status-success { color: var(--success); }
-    .status-error { color: var(--danger); }
-    .status-neutral { color: var(--muted); }
-
-    /* ----- Barra de ações (fica visível ao rolar) ----- */
-    .action-bar {
-      position: sticky;
-      bottom: 0;
-      z-index: 5;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 16px;
-      align-items: end;
-      margin: 24px -16px 0;
-      padding: 16px;
-      border-top: 1px solid var(--border);
-      background: rgba(14, 14, 16, 0.9);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-    }
-
-    .save-status {
-      margin: 0 0 8px;
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    .url-field input {
-      color: var(--accent-text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.82rem;
-    }
-
-    .action-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .button {
-      padding: 10px 18px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      color: var(--text);
+      border: 0;
+      border-radius: 4px;
       font: inherit;
-      font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
     }
 
-    .button:focus-visible {
-      outline: 2px solid var(--accent-text);
-      outline-offset: 2px;
-    }
+    button.secondary { background: #3a3a42; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .button:disabled { opacity: 0.45; cursor: not-allowed; }
+    summary { cursor: pointer; font-weight: bold; }
+    code { padding: 1px 4px; background: #18181b; border-radius: 3px; word-break: break-all; }
+    a { color: #bf94ff; }
 
-    .button-primary { color: #fff; background: var(--accent); }
-    .button-primary:hover:not(:disabled) { background: var(--accent-strong); }
+    .status-success { color: #4ade80; }
+    .status-error { color: #f87171; }
 
-    .button-secondary { border-color: var(--border-strong); background: var(--surface-3); }
-    .button-secondary:hover:not(:disabled) { background: #35353d; }
+    .credits-footer { max-width: 560px; margin: 0 auto; text-align: center; }
 
-    /* ----- Créditos ----- */
-    .credits-footer {
-      margin: 24px 0 0;
-      color: var(--muted);
-      font-size: 0.78rem;
-      line-height: 1.6;
-      text-align: center;
-    }
-
-    .credits-footer a { color: var(--accent-text); }
-
-    /* ----- Celular ----- */
-    @media (max-width: 640px) {
-      .hero { flex-direction: column; align-items: flex-start; }
-      .switch-grid,
-      .field-grid,
-      .filter-grid,
-      .action-bar { grid-template-columns: 1fr; }
-      .action-buttons .button { flex: 1 1 auto; }
-      .action-bar { position: static; margin-bottom: 8px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+    @media (max-width: 520px) {
+      .row { display: block; }
     }
   </style>
 
@@ -818,310 +412,134 @@ body {
 </head>
 <body>
   <!-- ===== EDITOR ===== -->
+  <div id="configmk">
 
-  <div class="page-shell" id="configmk">
-    <header class="hero">
-      <div>
-        <h1 class="brand-title">ChatMK</h1>
-        <p class="hero-copy">Configure o canal e gere o endereço do chat.</p>
+    <!-- Caixa principal: todas as opções -->
+    <div class="box">
+      <h1>ChatMK</h1>
+      <p class="hint">Chat da Twitch para o OBS. Preencha, copie a URL e cole em uma Fonte de navegador.</p>
+
+      <h2>Canal</h2>
+      <label>Nome do canal na Twitch
+        <input id="twitch-channel" type="text" autocomplete="off" placeholder="Ex.: romestylez">
+      </label>
+
+      <h2>Mensagens</h2>
+      <label><input id="enable-me" type="checkbox" checked>Ações (/me)</label>
+      <label><input id="enable-announcements" type="checkbox" checked>Anúncios</label>
+      <label><input id="enable-bits" type="checkbox" checked>Bits</label>
+      <label><input id="enable-subscriptions" type="checkbox" checked>Assinaturas e presentes <span class="hint">(fundo roxo)</span></label>
+      <label><input id="enable-first-message" type="checkbox" checked>Primeira mensagem de cada pessoa <span class="hint">(fundo verde)</span></label>
+
+      <h2>7TV, BetterTTV e FrankerFaceZ</h2>
+      <label><input id="enable-7tv" type="checkbox" checked>7TV <span class="hint">(emotes, emblemas e paints)</span></label>
+      <label><input id="enable-bttv" type="checkbox" checked>BetterTTV <span class="hint">(emotes e emblemas)</span></label>
+      <label><input id="enable-ffz" type="checkbox" checked>FrankerFaceZ <span class="hint">(emotes e emblemas)</span></label>
+
+      <h2>Emblemas</h2>
+      <label><input id="hide-badges" type="checkbox">Ocultar todos os emblemas</label>
+      <label><input id="hide-sub-badges" type="checkbox">Ocultar emblemas de assinante</label>
+      <label><input id="hide-global-badge" type="checkbox">Ocultar emblema global</label>
+
+      <h2>Texto</h2>
+      <label>Fonte
+        <select id="chat-font-family">
+          <option value="system">Segoe UI / Sistema</option>
+          <option value="arial">Arial</option>
+          <option value="verdana">Verdana</option>
+          <option value="tahoma">Tahoma</option>
+          <option value="trebuchet">Trebuchet MS</option>
+          <option value="georgia">Georgia</option>
+          <option value="courier">Courier New</option>
+        </select>
+      </label>
+      <div class="row">
+        <label>Tamanho (12 a 48)
+          <input id="chat-font-size" type="number" min="12" max="48" step="1" value="20">
+        </label>
+        <label>Peso
+          <select id="chat-font-weight">
+            <option value="300">Fino (300)</option>
+            <option value="400">Normal (400)</option>
+            <option value="500">Médio (500)</option>
+            <option value="600">Seminegrito (600)</option>
+            <option value="700">Negrito (700)</option>
+            <option value="800" selected>Extranegrito (800)</option>
+            <option value="900">Preto (900)</option>
+          </select>
+        </label>
+        <label>Cor
+          <input id="twitch-message-color" type="color" value="#ffffff">
+        </label>
       </div>
-      <div class="hero-meta">
-        <div id="load-state" class="state-pill" role="status">Carregando configuração …</div>
-      </div>
-    </header>
+      <label><input id="enable-text-shadow" type="checkbox">Sombra no texto</label>
+      <label>Quantidade de mensagens na tela (1 a 200)
+        <input id="max-messages" type="number" min="1" max="200" step="1" value="20">
+      </label>
 
-    <main>
-      <form id="config-form" novalidate>
-        <div class="section-grid">
-          <section class="config-card twitch-card" aria-labelledby="twitch-heading">
-            <div class="card-heading">
-              <span class="platform-mark twitch-mark" aria-hidden="true"></span>
-              <h2 id="twitch-heading">Twitch</h2>
-            </div>
+      <h2>Filtros</h2>
+      <label>Usuários bloqueados <span class="hint">(um por linha)</span>
+        <textarea id="blocked-users" rows="3" placeholder="nightbot&#10;streamelements"></textarea>
+      </label>
+      <label>Comandos bloqueados <span class="hint">(um por linha)</span>
+        <textarea id="blocked-commands" rows="3" placeholder="!discord&#10;!socials"></textarea>
+      </label>
+      <label><input id="block-prefix-commands" type="checkbox">Bloquear todos os comandos que começam com !</label>
+      <label><input id="block-links" type="checkbox">Bloquear mensagens com links</label>
 
-            <label class="field">
-              <span>Canal da Twitch</span>
-              <input id="twitch-channel" name="twitch-channel" type="text" autocomplete="off" placeholder="Ex.: romestylez">
-            </label>
-          </section>
+      <h2>Prévia</h2>
+      <div id="preview"><strong style="color:#ff6a3d">RaposoMK:</strong> <span id="preview-text">Oi chat! Assim vai ficar o seu texto.</span></div>
 
-          <section class="config-card wide-card" aria-labelledby="message-types-heading">
-            <div class="card-heading compact-heading">
-              <div>
-                <p class="section-kicker">Mensagens especiais</p>
-                <h2 id="message-types-heading">Tipos de mensagem da Twitch</h2>
-              </div>
-            </div>
+      <h2>URL para o OBS</h2>
+      <input id="overlay-url" type="url" readonly placeholder="Digite o nome do canal para gerar a URL">
+      <p>
+        <button id="copy-url" type="button" disabled>Copiar URL</button>
+        <button id="open-preview" type="button" class="secondary" disabled>Abrir no navegador</button>
+      </p>
+      <p id="url-status" class="hint"></p>
+    </div>
 
-            <div class="switch-grid">
-              <label class="switch-row">
-                <input id="enable-me" type="checkbox">
-                <span><strong>/me</strong></span>
-              </label>
-              <label class="switch-row">
-                <input id="enable-announcements" type="checkbox">
-                <span><strong>Anúncios</strong></span>
-              </label>
-              <label class="switch-row">
-                <input id="enable-bits" type="checkbox">
-                <span><strong>Bits</strong></span>
-              </label>
-              <label class="switch-row">
-                <input id="enable-subscriptions" type="checkbox">
-                <span><strong>Assinaturas públicas</strong><small>Exibe inscrições e presentes com fundo roxo.</small></span>
-              </label>
-              <label class="switch-row">
-                <input id="enable-first-message" type="checkbox">
-                <span><strong>Primeira mensagem no chat</strong><small>Exibe mensagens marcadas pela Twitch com fundo verde.</small></span>
-              </label>
-            </div>
-          </section>
+    <!-- Caixa separada: opções avançadas -->
+    <div class="box advanced-options">
+      <details>
+        <summary>Opções avançadas: resgates de pontos do canal</summary>
 
-          <section class="config-card wide-card" aria-labelledby="emotes-heading">
-            <div class="card-heading compact-heading">
-              <div>
-                <p class="section-kicker">Extensões</p>
-                <h2 id="emotes-heading">Emotes</h2>
-              </div>
-            </div>
+        <p class="hint">A Twitch só mostra resgates de pontos com a autorização da conta dona do canal. Escolha uma das duas formas.</p>
 
-            <div class="switch-grid emote-switch-grid">
-            <label class="switch-row">
-              <input id="enable-7tv" type="checkbox">
-              <span>
-                <strong>Usar 7TV</strong>
-                <small>Carrega emotes globais e do canal, e também os emblemas e os paints (cores animadas do nome) dos usuários.</small>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input id="enable-bttv" type="checkbox">
-              <span>
-                <strong>Usar BetterTTV</strong>
-                <small>Carrega emotes globais e do canal, e também os emblemas dos usuários.</small>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input id="enable-ffz" type="checkbox">
-              <span>
-                <strong>Usar FrankerFaceZ</strong>
-                <small>Carrega emotes globais e do canal, e também os emblemas dos usuários.</small>
-              </span>
-            </label>
-            </div>
-          </section>
+        <h2>1. Tenho um Client ID de aplicativo Twitch</h2>
+        <p class="hint">
+          Cadastre <code id="redemption-redirect">…</code> como OAuth Redirect URL no aplicativo
+          (<a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a>),
+          cole o Client ID abaixo e clique em Autorizar.
+        </p>
+        <label>Client ID
+          <input id="redemption-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="Cole o Client ID aqui">
+        </label>
+        <p><button id="redemption-authorize" type="button">Autorizar com a Twitch</button></p>
 
-          <section class="config-card wide-card" aria-labelledby="display-heading">
-            <div class="card-heading compact-heading">
-              <div>
-                <p class="section-kicker">Aparência</p>
-                <h2 id="display-heading">Exibição do chat</h2>
-              </div>
-            </div>
-
-            <div class="field-grid display-settings-grid">
-              <label class="field">
-                <span>Máximo de mensagens</span>
-                <input id="max-messages" type="number" min="1" max="200" step="1" value="20">
-              </label>
-              <label class="field">
-                <span>Fonte</span>
-                <select id="chat-font-family">
-                  <option value="system">Segoe UI / System</option>
-                  <option value="arial">Arial</option>
-                  <option value="verdana">Verdana</option>
-                  <option value="tahoma">Tahoma</option>
-                  <option value="trebuchet">Trebuchet MS</option>
-                  <option value="georgia">Georgia</option>
-                  <option value="courier">Courier New</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="range-label">Tamanho da fonte <output id="chat-font-size-value" for="chat-font-size">20 px</output></span>
-                <input id="chat-font-size" type="range" min="12" max="48" step="1" value="20">
-              </label>
-              <label class="field">
-                <span class="range-label">Peso da fonte <output id="chat-font-weight-value" for="chat-font-weight">Extra negrito (800)</output></span>
-                <input id="chat-font-weight" type="range" min="300" max="900" step="100" value="800">
-              </label>
-            </div>
-            <div class="field color-settings">
-              <span>Cor das mensagens</span>
-              <div class="field-grid color-field-grid">
-                <div class="field">
-                  <label for="twitch-message-color-hex">Twitch</label>
-                  <div class="color-input-row">
-                    <input id="twitch-message-color" type="color" value="#ffffff" aria-label="Selecionar a cor das mensagens da Twitch">
-                    <input id="twitch-message-color-hex" type="text" maxlength="7" spellcheck="false" value="#FFFFFF" placeholder="#FFFFFF">
-                  </div>
-                </div>
-              </div>
-            </div>
-            <label class="switch-row text-shadow-row">
-              <input id="enable-text-shadow" type="checkbox">
-              <span>
-                <strong>Usar sombra no texto</strong>
-                <small>Melhora a legibilidade em fundos claros ou com detalhes.</small>
-              </span>
-            </label>
-
-            <div class="chat-preview-wrap">
-              <span class="preview-label">Pré-visualização ao vivo</span>
-              <div id="chat-preview" class="chat-preview">
-                <div class="preview-message" data-preview-platform="twitch">
-                  <span class="preview-platform-icon" aria-hidden="true"></span>
-                  <span class="preview-badges">
-                    <img class="preview-badge preview-role-badge" src="https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/1" alt="Moderador">
-                    <img class="preview-badge preview-sub-badge" src="https://static-cdn.jtvnw.net/badges/v1/5d142ef5-d159-47e2-9127-a843a83d043a/1" alt="Inscrito">
-                    <img class="preview-badge preview-global-badge" src="https://static-cdn.jtvnw.net/badges/v1/544b6594-e11e-4230-8d42-d81c84002524/1" alt="Emblema global">
-                  </span>
-                  <strong class="preview-username twitch-preview-name">romestylez:</strong>
-                  <span class="preview-message-text">Overlay incrível</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="config-card wide-card" aria-labelledby="badges-heading">
-            <div class="card-heading compact-heading">
-              <div>
-                <p class="section-kicker">Aparência</p>
-                <h2 id="badges-heading">Emblemas e ícones</h2>
-              </div>
-            </div>
-
-            <div class="switch-grid badge-switch-grid">
-            <label class="switch-row">
-              <input id="hide-badges" type="checkbox">
-              <span>
-                <strong>Ocultar emblemas</strong>
-                <small>Oculta os emblemas da Twitch.</small>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input id="hide-sub-badges" type="checkbox">
-              <span>
-                <strong>Ocultar emblemas de assinante</strong>
-                <small>Oculta os emblemas de assinante e fundador da Twitch.</small>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input id="hide-global-badge" type="checkbox">
-              <span>
-                <strong>Ocultar emblema global</strong>
-                <small>Oculta o emblema global selecionado pelo usuário da Twitch.</small>
-              </span>
-            </label>
-            <label class="switch-row">
-              <input id="hide-platform" type="checkbox">
-              <span>
-                <strong>Ocultar ícone da plataforma</strong>
-                <small>Remove o ícone da Twitch antes de cada mensagem.</small>
-              </span>
-            </label>
-            </div>
-          </section>
-
-          <section class="config-card wide-card" aria-labelledby="filters-heading">
-            <div class="card-heading compact-heading">
-              <div>
-                <p class="section-kicker">Moderação</p>
-                <h2 id="filters-heading">Filtros</h2>
-              </div>
-            </div>
-
-            <div class="filter-grid">
-              <label class="field">
-                <span>Usuários bloqueados</span>
-                <textarea id="blocked-users" rows="5" placeholder="nightbot&#10;streamelements&#10;moobot"></textarea>
-                <small>Um nome de usuário por linha.</small>
-              </label>
-              <label class="field">
-                <span>Comandos bloqueados</span>
-                <textarea id="blocked-commands" rows="5" placeholder="!discord&#10;!socials"></textarea>
-                <small id="blocked-commands-hint">Um comando com prefixo por linha.</small>
-              </label>
-            </div>
-
-            <div class="switch-grid">
-              <label class="switch-row">
-                <input id="block-prefix-commands" type="checkbox">
-                <span>
-                  <strong>Bloquear todos os comandos com !</strong>
-                  <small>Oculta todas as mensagens que começam com <code>!</code>.</small>
-                </span>
-              </label>
-              <label class="switch-row">
-                <input id="block-links" type="checkbox">
-                <span>
-                  <strong>Bloquear links</strong>
-                  <small>Filtra mensagens com links HTTP, HTTPS ou WWW.</small>
-                </span>
-              </label>
-            </div>
-          </section>
-
-          <section class="config-card wide-card advanced-options">
-            <details>
-              <summary>Opções avançadas: resgates de pontos</summary>
-
-              <p class="redemption-help">
-                A Twitch só mostra resgates de pontos com a autorização da conta dona do canal. Escolha uma das duas formas abaixo.
-              </p>
-
-              <p class="redemption-help"><strong>1. Tenho um Client ID de aplicativo Twitch.</strong>
-                Cadastre <code id="redemption-redirect">…</code> como OAuth Redirect URL no aplicativo
-                (<a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a>),
-                cole o Client ID e clique em Autorizar.
-              </p>
-              <label class="field">
-                <span>Client ID do aplicativo Twitch</span>
-                <input id="redemption-client-id" type="text" autocomplete="off" spellcheck="false" placeholder="Cole o Client ID aqui">
-              </label>
-              <div class="action-buttons">
-                <button id="redemption-authorize" class="button button-secondary" type="button">Autorizar com a Twitch</button>
-              </div>
-
-              <p class="redemption-help"><strong>2. Colar um token pronto.</strong>
-                Gere um token com o escopo <code>channel:read:redemptions</code> (e só ele) em um gerador de tokens de terceiros,
-                por exemplo twitchtokengenerator.com, e cole abaixo. Só faça isso se confiar no serviço usado.
-              </p>
-              <label class="field">
-                <span>Token de acesso</span>
-                <input id="manual-token" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token aqui">
-              </label>
-              <div class="action-buttons">
-                <button id="manual-token-save" class="button button-secondary" type="button">Usar este token</button>
-                <button id="redemption-clear" class="button button-secondary" type="button" hidden>Remover autorização</button>
-              </div>
-
-              <p id="redemption-status" class="redemption-status" role="status" aria-live="polite">Resgates não autorizados.</p>
-              <small class="redemption-help">A URL gerada passa a conter o token (só leitura de resgates); quem tiver a URL consegue ler os resgates do canal, então não a mostre na live. Os tokens expiram: quando acontecer, autorize de novo e gere outra URL.</small>
-            </details>
-          </section>
-        </div>
-
-        <p class="credits-footer">
-          Baseado no <a href="https://github.com/romestylez/multi-chat-overlay" target="_blank" rel="noopener">multi-chat-overlay</a>
-          de romestylez, sob a licença AGPL-3.0.
-          <a href="https://github.com/RaposoMK/chatmk" target="_blank" rel="noopener">Código-fonte do ChatMK</a>.
+        <h2>2. Colar um token pronto</h2>
+        <p class="hint">
+          Gere um token com o escopo <code>channel:read:redemptions</code> (e só ele) em um gerador de tokens de terceiros,
+          por exemplo twitchtokengenerator.com, e cole abaixo. Só faça isso se confiar no serviço usado.
+        </p>
+        <label>Token de acesso
+          <input id="manual-token" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token aqui">
+        </label>
+        <p>
+          <button id="manual-token-save" type="button">Usar este token</button>
+          <button id="redemption-clear" type="button" class="secondary" hidden>Remover autorização</button>
         </p>
 
-        <div class="action-bar">
-          <div>
-            <p id="save-status" class="save-status" role="status" aria-live="polite">Configure o canal e gere sua URL.</p>
-            <label class="field url-field" for="overlay-url">
-              <span>URL do overlay</span>
-              <input id="overlay-url" type="url" readonly placeholder="A URL aparecerá aqui">
-            </label>
-          </div>
-          <div class="action-buttons">
-            <button id="copy-url" class="button button-secondary" type="button" disabled>Copiar URL</button>
-            <button id="open-preview" class="button button-secondary" type="button">Abrir prévia</button>
-            <button class="button button-primary" type="submit">Gerar URL</button>
-          </div>
-        </div>
-      </form>
+        <p id="redemption-status" role="status">Resgates não autorizados.</p>
+        <p class="hint">A URL passa a conter o token (só leitura de resgates). Quem tiver a URL consegue ler os resgates do canal, então não a mostre na live. Os tokens expiram: quando acontecer, autorize de novo e copie a nova URL.</p>
+      </details>
+    </div>
 
+    <p class="hint credits-footer">
+      Baseado no <a href="https://github.com/romestylez/multi-chat-overlay" target="_blank" rel="noopener">multi-chat-overlay</a>
+      de romestylez, sob a licença AGPL-3.0.
+      <a href="https://github.com/RaposoMK/chatmk" target="_blank" rel="noopener">Código-fonte do ChatMK</a>.
+    </p>
   </div>
 
   <!-- ===== OVERLAY ===== -->
@@ -2548,173 +1966,15 @@ function connectTwitch() {
 
   <!-- Código do EDITOR (type="text/plain": só é executado no modo editor) -->
   <script type="text/plain" id="js-config">
+// ===== EDITOR: monta a URL do chat a partir das opções da página =====
 (function () {
-  "use strict";
+  var TOKEN_KEY = "chatmk_redemption_token";
+  var CLIENT_ID_KEY = "chatmk_redemption_client_id";
+  var PENDING_KEY = "chatmk_pending_search";
+  var STATE_KEY = "chatmk_oauth_state";
 
-  const defaults = {
-    TWITCH_CHANNEL: "",
-    ENABLE_7TV: true,
-    ENABLE_BTTV: true,
-    ENABLE_FFZ: true,
-    ENABLE_ME: true,
-    ENABLE_ANNOUNCEMENTS: true,
-    ENABLE_BITS: true,
-    ENABLE_SUBSCRIPTIONS: true,
-    ENABLE_FIRST_MESSAGE: true,
-    MAX_MESSAGES: 20,
-    CHAT_FONT_SIZE: 20,
-    CHAT_FONT_FAMILY: "system",
-    CHAT_FONT_WEIGHT: 800,
-    TWITCH_MESSAGE_COLOR: "#FFFFFF",
-    ENABLE_TEXT_SHADOW: false,
-    HIDE_BADGES: false,
-    HIDE_SUB_BADGES: false,
-    HIDE_GLOBAL_BADGE: false,
-    HIDE_PLATFORM: false,
-    BLOCKED_USERS: [],
-    BLOCK_ALL_PREFIX_COMMANDS: false,
-    BLOCKED_COMMANDS: [],
-    BLOCK_LINKS: false
-  };
-
-  const TOKEN_KEY = "chatmk_redemption_token";
-  const CLIENT_ID_KEY = "chatmk_redemption_client_id";
-  const PENDING_SEARCH_KEY = "chatmk_pending_search";
-  const OAUTH_STATE_KEY = "chatmk_oauth_state";
-  const store = {
-    get(storage, key) { try { return storage.getItem(key) || ""; } catch { return ""; } },
-    set(storage, key, value) { try { storage.setItem(key, value); } catch { /* sem armazenamento */ } },
-    remove(storage, key) { try { storage.removeItem(key); } catch { /* sem armazenamento */ } }
-  };
-  let authMessage = "";
-
-  // Volta do login da Twitch: o token vem no fragmento (#access_token=...).
-  (function captureAuthRedirect() {
-    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const failure = fragment.get("error") || new URLSearchParams(window.location.search).get("error");
-    const token = fragment.get("access_token");
-    if (!token && !failure) return;
-
-    const expectedState = store.get(sessionStorage, OAUTH_STATE_KEY);
-    const pendingSearch = store.get(sessionStorage, PENDING_SEARCH_KEY);
-    store.remove(sessionStorage, OAUTH_STATE_KEY);
-    store.remove(sessionStorage, PENDING_SEARCH_KEY);
-
-    if (token && expectedState && fragment.get("state") === expectedState) {
-      store.set(localStorage, TOKEN_KEY, token);
-    } else {
-      authMessage = failure ? "A autorização foi cancelada ou recusada." : "Resposta de autorização inválida; tente de novo.";
-    }
-    window.history.replaceState(null, "", window.location.pathname + (pendingSearch ? `${pendingSearch}&editor=1` : "?editor=1"));
-  })();
-
-  const search = new URLSearchParams(window.location.search);
-  const queryValue = name => search.get(name);
-  const queryBool = (name, fallback = false) => !search.has(name)
-    ? fallback
-    : !["false", "0", "off", "no"].includes(String(queryValue(name)).toLowerCase());
-  const loadedConfig = search.has("twitch") ? {
-    TWITCH_CHANNEL: queryValue("twitch"),
-    ENABLE_7TV: queryBool("7tv", true),
-    ENABLE_BTTV: queryBool("bttv", true),
-    ENABLE_FFZ: queryBool("ffz", true),
-    ENABLE_ME: queryBool("enableMe", true),
-    ENABLE_ANNOUNCEMENTS: queryBool("enableAnnouncements", true),
-    ENABLE_BITS: queryBool("enableBits", true),
-    ENABLE_SUBSCRIPTIONS: queryBool("enableSubscriptions", true),
-    ENABLE_FIRST_MESSAGE: queryBool("enableFirstMessage", true),
-    MAX_MESSAGES: Number(queryValue("max")) || defaults.MAX_MESSAGES,
-    CHAT_FONT_SIZE: Number(queryValue("fontSize")) || defaults.CHAT_FONT_SIZE,
-    CHAT_FONT_FAMILY: queryValue("fontFamily") || defaults.CHAT_FONT_FAMILY,
-    CHAT_FONT_WEIGHT: Number(queryValue("fontWeight")) || defaults.CHAT_FONT_WEIGHT,
-    TWITCH_MESSAGE_COLOR: queryValue("twitchColor") || defaults.TWITCH_MESSAGE_COLOR,
-    ENABLE_TEXT_SHADOW: queryBool("textShadow"),
-    HIDE_BADGES: queryBool("hideBadges"),
-    HIDE_SUB_BADGES: queryBool("hideSubBadges"),
-    HIDE_GLOBAL_BADGE: queryBool("hideGlobalBadge"),
-    HIDE_PLATFORM: queryBool("hidePlatform"),
-    BLOCKED_USERS: (queryValue("blockedUsers") || "").split(",").filter(Boolean),
-    BLOCK_ALL_PREFIX_COMMANDS: queryBool("blockPrefixCommands"),
-    BLOCKED_COMMANDS: (queryValue("blockedCommands") || "").split(",").filter(Boolean),
-    BLOCK_LINKS: queryBool("blockLinks")
-  } : {};
-  const values = { ...defaults, ...loadedConfig };
-
-  const elements = {
-    form: document.getElementById("config-form"),
-    loadState: document.getElementById("load-state"),
-    twitchChannel: document.getElementById("twitch-channel"),
-    redemptionClientId: document.getElementById("redemption-client-id"),
-    redemptionAuthorize: document.getElementById("redemption-authorize"),
-    redemptionClear: document.getElementById("redemption-clear"),
-    redemptionStatus: document.getElementById("redemption-status"),
-    redemptionRedirect: document.getElementById("redemption-redirect"),
-    manualToken: document.getElementById("manual-token"),
-    manualTokenSave: document.getElementById("manual-token-save"),
-    openPreview: document.getElementById("open-preview"),
-    enable7TV: document.getElementById("enable-7tv"),
-    enableBTTV: document.getElementById("enable-bttv"),
-    enableFFZ: document.getElementById("enable-ffz"),
-    enableMe: document.getElementById("enable-me"),
-    enableAnnouncements: document.getElementById("enable-announcements"),
-    enableBits: document.getElementById("enable-bits"),
-    enableSubscriptions: document.getElementById("enable-subscriptions"),
-    enableFirstMessage: document.getElementById("enable-first-message"),
-    maxMessages: document.getElementById("max-messages"),
-    chatFontSize: document.getElementById("chat-font-size"),
-    chatFontSizeValue: document.getElementById("chat-font-size-value"),
-    chatFontFamily: document.getElementById("chat-font-family"),
-    chatFontWeight: document.getElementById("chat-font-weight"),
-    chatFontWeightValue: document.getElementById("chat-font-weight-value"),
-    chatPreview: document.getElementById("chat-preview"),
-    twitchMessageColor: document.getElementById("twitch-message-color"),
-    twitchMessageColorHex: document.getElementById("twitch-message-color-hex"),
-    enableTextShadow: document.getElementById("enable-text-shadow"),
-    hideBadges: document.getElementById("hide-badges"),
-    hideSubBadges: document.getElementById("hide-sub-badges"),
-    hideGlobalBadge: document.getElementById("hide-global-badge"),
-    hidePlatform: document.getElementById("hide-platform"),
-    blockedUsers: document.getElementById("blocked-users"),
-    blockedCommands: document.getElementById("blocked-commands"),
-    blockedCommandsHint: document.getElementById("blocked-commands-hint"),
-    blockPrefixCommands: document.getElementById("block-prefix-commands"),
-    blockLinks: document.getElementById("block-links"),
-    overlayUrl: document.getElementById("overlay-url"),
-    copyUrl: document.getElementById("copy-url"),
-    saveStatus: document.getElementById("save-status")
-  };
-
-  function normalizeChannel(value) {
-    let channel = String(value || "").trim();
-    channel = channel.replace(/^https?:\/\/(?:www\.)?twitch\.tv\//i, "");
-    channel = channel.split(/[/?#]/)[0].replace(/^@/, "");
-    return channel.toLowerCase();
-  }
-
-  function linesToArray(value) {
-    return [...new Set(String(value || "")
-      .split(/\r?\n|,/)
-      .map(item => item.trim())
-      .filter(Boolean))];
-  }
-
-  function arrayToLines(value) {
-    return Array.isArray(value) ? value.join("\n") : "";
-  }
-
-  function normalizedHexColor(value) {
-    const color = String(value || "").trim();
-    return /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : null;
-  }
-
-  function readHexColor(input, label) {
-    const color = normalizedHexColor(input.value);
-    if (!color) throw new Error(`${label} deve ser informada como cor hexadecimal no formato #RRGGBB.`);
-    return color;
-  }
-
-  const supportedFontFamilies = new Set(["system", "arial", "verdana", "tahoma", "trebuchet", "georgia", "courier"]);
-  const fontFamilyStacks = {
+  // Mesmas fontes que o chat conhece (só para a prévia).
+  var FONTS = {
     system: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
     arial: "Arial, Helvetica, sans-serif",
     verdana: "Verdana, Geneva, sans-serif",
@@ -2724,403 +1984,309 @@ function connectTwitch() {
     courier: "'Courier New', Courier, monospace"
   };
 
-  function fontWeightLabel(value) {
-    return ({
-      300: "Fina",
-      400: "Normal",
-      500: "Média",
-      600: "Semi-negrito",
-      700: "Negrito",
-      800: "Extra negrito",
-      900: "Muito negrito"
-    })[value] || "Extra negrito";
-  }
+  // Caixas de marcar: [id na página, parâmetro da URL, valor padrão do chat].
+  // Só entra na URL o que for diferente do padrão.
+  var CHECKBOXES = [
+    ["enable-me", "enableMe", true],
+    ["enable-announcements", "enableAnnouncements", true],
+    ["enable-bits", "enableBits", true],
+    ["enable-subscriptions", "enableSubscriptions", true],
+    ["enable-first-message", "enableFirstMessage", true],
+    ["enable-7tv", "7tv", true],
+    ["enable-bttv", "bttv", true],
+    ["enable-ffz", "ffz", true],
+    ["hide-badges", "hideBadges", false],
+    ["hide-sub-badges", "hideSubBadges", false],
+    ["hide-global-badge", "hideGlobalBadge", false],
+    ["enable-text-shadow", "textShadow", false],
+    ["block-prefix-commands", "blockPrefixCommands", false],
+    ["block-links", "blockLinks", false]
+  ];
 
-  function syncTypographyOutputs() {
-    const fontSize = Number(elements.chatFontSize.value);
-    const fontWeight = Number(elements.chatFontWeight.value);
-    elements.chatFontSizeValue.textContent = `${fontSize} px`;
-    elements.chatFontWeightValue.textContent = `${fontWeightLabel(fontWeight)} (${fontWeight})`;
-  }
+  // Campos de valor: [id, parâmetro, padrão, mínimo, máximo] (mínimo/máximo só para números).
+  var VALUES = [
+    ["chat-font-family", "fontFamily", "system"],
+    ["chat-font-size", "fontSize", "20", 12, 48],
+    ["chat-font-weight", "fontWeight", "800"],
+    ["twitch-message-color", "twitchColor", "#ffffff"],
+    ["max-messages", "maxMessages", "20", 1, 200]
+  ];
 
-  function syncPreview() {
-    const preview = elements.chatPreview;
-    const fontSize = Number(elements.chatFontSize.value);
-    const fontWeight = Number(elements.chatFontWeight.value);
-    preview.style.fontSize = `${fontSize}px`;
-    preview.style.fontFamily = fontFamilyStacks[elements.chatFontFamily.value] || fontFamilyStacks.system;
-    preview.style.fontWeight = String(fontWeight);
-    preview.classList.toggle("text-shadow-enabled", elements.enableTextShadow.checked);
+  // Listas (uma por linha na página, separadas por vírgula na URL).
+  var LISTS = [["blocked-users", "blockedUsers"], ["blocked-commands", "blockedCommands"]];
 
-    const platformColors = {
-      twitch: normalizedHexColor(elements.twitchMessageColorHex.value) || elements.twitchMessageColor.value
-    };
-    preview.querySelectorAll("[data-preview-platform]").forEach(message => {
-      const text = message.querySelector(".preview-message-text");
-      if (text) text.style.color = platformColors[message.dataset.previewPlatform] || "#FFFFFF";
-    });
-    preview.querySelectorAll(".preview-platform-icon").forEach(icon => {
-      icon.hidden = elements.hidePlatform.checked;
-    });
-    preview.querySelectorAll(".preview-role-badge").forEach(badge => {
-      badge.hidden = elements.hideBadges.checked;
-    });
-    preview.querySelectorAll(".preview-sub-badge").forEach(badge => {
-      badge.hidden = elements.hideBadges.checked || elements.hideSubBadges.checked;
-    });
-    preview.querySelectorAll(".preview-global-badge").forEach(badge => {
-      badge.hidden = elements.hideBadges.checked || elements.hideGlobalBadge.checked;
-    });
-  }
+  function byId(id) { return document.getElementById(id); }
+  function read(storage, key) { try { return storage.getItem(key) || ""; } catch (e) { return ""; } }
+  function write(storage, key, value) { try { storage.setItem(key, value); } catch (e) { /* sem armazenamento */ } }
+  function erase(storage, key) { try { storage.removeItem(key); } catch (e) { /* sem armazenamento */ } }
 
-  function bindColorInputs(picker, textInput) {
-    picker.addEventListener("input", () => {
-      textInput.value = picker.value.toUpperCase();
-    });
-    textInput.addEventListener("input", () => {
-      const color = normalizedHexColor(textInput.value);
-      if (color) picker.value = color.toLowerCase();
-    });
-    textInput.addEventListener("blur", () => {
-      const color = normalizedHexColor(textInput.value);
-      if (color) textInput.value = color;
-    });
-  }
+  // ---------- Volta do login da Twitch (o token chega depois do # da URL) ----------
+  var authMessage = "";
+  (function captureAuthRedirect() {
+    var fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    var token = fragment.get("access_token");
+    var failed = fragment.get("error") || new URLSearchParams(window.location.search).get("error");
+    if (!token && !failed) return;
 
-  function setSaveStatus(message, kind) {
-    elements.saveStatus.textContent = message;
-    elements.saveStatus.className = `save-status${kind ? ` status-${kind}` : ""}`;
-  }
+    var expectedState = read(sessionStorage, STATE_KEY);
+    var pending = read(sessionStorage, PENDING_KEY);
+    erase(sessionStorage, STATE_KEY);
+    erase(sessionStorage, PENDING_KEY);
 
-  function setLoadState(message, kind) {
-    elements.loadState.textContent = message;
-    elements.loadState.className = `state-pill${kind ? ` state-${kind}` : ""}`;
-  }
-
-  function syncBlockedCommandsAvailability() {
-    const blockAllCommands = elements.blockPrefixCommands.checked;
-    elements.blockedCommands.disabled = blockAllCommands;
-    elements.blockedCommandsHint.textContent = blockAllCommands
-      ? "Desativado porque todos os comandos com ! estão bloqueados."
-      : "Um comando com prefixo por linha.";
-  }
-
-  function applyMode() {
-    document.body.dataset.editorMode = "local";
-    document.title = "ChatMK – Configuração";
-  }
-
-  function populateForm() {
-    elements.twitchChannel.value = values.TWITCH_CHANNEL || "";
-    elements.enable7TV.checked = values.ENABLE_7TV !== false;
-    elements.enableBTTV.checked = values.ENABLE_BTTV !== false;
-    elements.enableFFZ.checked = values.ENABLE_FFZ !== false;
-    elements.enableMe.checked = values.ENABLE_ME !== false;
-    elements.enableAnnouncements.checked = values.ENABLE_ANNOUNCEMENTS !== false;
-    elements.enableBits.checked = values.ENABLE_BITS !== false;
-    elements.enableSubscriptions.checked = values.ENABLE_SUBSCRIPTIONS !== false;
-    elements.enableFirstMessage.checked = values.ENABLE_FIRST_MESSAGE !== false;
-    elements.maxMessages.value = values.MAX_MESSAGES || 20;
-    const chatFontSize = Number(values.CHAT_FONT_SIZE);
-    const chatFontWeight = Number(values.CHAT_FONT_WEIGHT);
-    elements.chatFontSize.value = Number.isInteger(chatFontSize) && chatFontSize >= 12 && chatFontSize <= 48 ? chatFontSize : 20;
-    elements.chatFontFamily.value = supportedFontFamilies.has(values.CHAT_FONT_FAMILY) ? values.CHAT_FONT_FAMILY : "system";
-    elements.chatFontWeight.value = Number.isInteger(chatFontWeight) && chatFontWeight >= 300 && chatFontWeight <= 900 && chatFontWeight % 100 === 0
-      ? chatFontWeight
-      : 800;
-    syncTypographyOutputs();
-
-    const twitchMessageColor = normalizedHexColor(values.TWITCH_MESSAGE_COLOR) || "#FFFFFF";
-    elements.twitchMessageColor.value = twitchMessageColor.toLowerCase();
-    elements.twitchMessageColorHex.value = twitchMessageColor;
-    elements.enableTextShadow.checked = Boolean(values.ENABLE_TEXT_SHADOW);
-    elements.hideBadges.checked = Object.prototype.hasOwnProperty.call(loadedConfig, "HIDE_BADGES")
-      ? Boolean(loadedConfig.HIDE_BADGES)
-      : loadedConfig.SHOW_BADGES === false;
-    elements.hideSubBadges.checked = Boolean(values.HIDE_SUB_BADGES);
-    elements.hideGlobalBadge.checked = Boolean(values.HIDE_GLOBAL_BADGE);
-    elements.hidePlatform.checked = Boolean(values.HIDE_PLATFORM);
-    elements.blockedUsers.value = arrayToLines(values.BLOCKED_USERS);
-    elements.blockedCommands.value = arrayToLines(values.BLOCKED_COMMANDS);
-    elements.blockPrefixCommands.checked = Boolean(values.BLOCK_ALL_PREFIX_COMMANDS);
-    elements.blockLinks.checked = Boolean(values.BLOCK_LINKS);
-    syncBlockedCommandsAvailability();
-    syncPreview();
-
-    const hasUrlConfiguration = Object.keys(loadedConfig).length > 0;
-    setLoadState(hasUrlConfiguration ? "URL carregada" : "Nova configuração", hasUrlConfiguration ? "success" : "neutral");
-    if (hasUrlConfiguration) {
-      setSaveStatus("Configuração carregada da URL.", "success");
+    if (token && expectedState && fragment.get("state") === expectedState) {
+      write(localStorage, TOKEN_KEY, token);
     } else {
-      setSaveStatus("Pronta para gerar URL.", "neutral");
+      authMessage = failed ? "A autorização foi cancelada ou recusada." : "Resposta de autorização inválida. Tente de novo.";
     }
+    // "editor=1" mantém a página no modo editor, mesmo com ?twitch=... na URL.
+    window.history.replaceState(null, "", window.location.pathname + (pending ? pending + "&editor=1" : "?editor=1"));
+  })();
+
+  // ---------- Opções -> URL ----------
+  function normalizeChannel(text) {
+    return String(text || "").trim()
+      .replace(/^https?:\/\/(?:www\.)?twitch\.tv\//i, "")
+      .split(/[\/?#]/)[0]
+      .replace(/^@/, "")
+      .toLowerCase();
   }
 
-  function buildConfig() {
-    const twitchChannel = normalizeChannel(elements.twitchChannel.value);
-    const maxMessages = Number(elements.maxMessages.value);
-    const chatFontSize = Number(elements.chatFontSize.value);
-    const chatFontFamily = elements.chatFontFamily.value;
-    const chatFontWeight = Number(elements.chatFontWeight.value);
-
-    if (!twitchChannel) throw new Error("Informe o canal da Twitch.");
-    if (!/^[a-z0-9_]{1,25}$/.test(twitchChannel)) {
-      throw new Error("O canal da Twitch contém caracteres inválidos.");
-    }
-    if (!Number.isInteger(maxMessages) || maxMessages < 1 || maxMessages > 200) {
-      throw new Error("A quantidade máxima de mensagens deve estar entre 1 e 200.");
-    }
-    if (!Number.isInteger(chatFontSize) || chatFontSize < 12 || chatFontSize > 48) {
-      throw new Error("O tamanho da fonte deve estar entre 12 e 48 pixels.");
-    }
-    if (!supportedFontFamilies.has(chatFontFamily)) {
-      throw new Error("A fonte selecionada é inválida.");
-    }
-    if (!Number.isInteger(chatFontWeight) || chatFontWeight < 300 || chatFontWeight > 900 || chatFontWeight % 100 !== 0) {
-      throw new Error("O peso da fonte é inválido.");
-    }
-
-    const config = {
-      TWITCH_CHANNEL: twitchChannel,
-      ENABLE_7TV: elements.enable7TV.checked,
-      ENABLE_BTTV: elements.enableBTTV.checked,
-      ENABLE_FFZ: elements.enableFFZ.checked,
-      ENABLE_ME: elements.enableMe.checked,
-      ENABLE_ANNOUNCEMENTS: elements.enableAnnouncements.checked,
-      ENABLE_BITS: elements.enableBits.checked,
-      ENABLE_SUBSCRIPTIONS: elements.enableSubscriptions.checked,
-      ENABLE_FIRST_MESSAGE: elements.enableFirstMessage.checked,
-      MAX_MESSAGES: maxMessages,
-      CHAT_FONT_SIZE: chatFontSize,
-      CHAT_FONT_FAMILY: chatFontFamily,
-      CHAT_FONT_WEIGHT: chatFontWeight,
-      TWITCH_MESSAGE_COLOR: readHexColor(elements.twitchMessageColorHex, "A cor das mensagens da Twitch"),
-      ENABLE_TEXT_SHADOW: elements.enableTextShadow.checked,
-      HIDE_BADGES: elements.hideBadges.checked,
-      HIDE_SUB_BADGES: elements.hideSubBadges.checked,
-      HIDE_GLOBAL_BADGE: elements.hideGlobalBadge.checked,
-      HIDE_PLATFORM: elements.hidePlatform.checked,
-      BLOCKED_USERS: linesToArray(elements.blockedUsers.value),
-      BLOCK_ALL_PREFIX_COMMANDS: elements.blockPrefixCommands.checked,
-      BLOCKED_COMMANDS: linesToArray(elements.blockedCommands.value),
-      BLOCK_LINKS: elements.blockLinks.checked
-    };
-
-    return config;
+  function numberInRange(text, fallback, min, max) {
+    var number = parseInt(text, 10);
+    if (isNaN(number)) return fallback;
+    return String(Math.min(max, Math.max(min, number)));
   }
 
-  function buildOverlayUrl(config) {
-    const parameters = new URLSearchParams({
-      twitch: config.TWITCH_CHANNEL,
-      "7tv": String(config.ENABLE_7TV),
-      bttv: String(config.ENABLE_BTTV),
-      ffz: String(config.ENABLE_FFZ),
-      enableMe: String(config.ENABLE_ME),
-      enableAnnouncements: String(config.ENABLE_ANNOUNCEMENTS),
-      enableBits: String(config.ENABLE_BITS),
-      enableSubscriptions: String(config.ENABLE_SUBSCRIPTIONS),
-      enableFirstMessage: String(config.ENABLE_FIRST_MESSAGE),
-      max: String(config.MAX_MESSAGES),
-      fontSize: String(config.CHAT_FONT_SIZE),
-      fontFamily: config.CHAT_FONT_FAMILY,
-      fontWeight: String(config.CHAT_FONT_WEIGHT),
-      twitchColor: config.TWITCH_MESSAGE_COLOR,
-      textShadow: String(config.ENABLE_TEXT_SHADOW),
-      hideBadges: String(config.HIDE_BADGES),
-      hideSubBadges: String(config.HIDE_SUB_BADGES),
-      hideGlobalBadge: String(config.HIDE_GLOBAL_BADGE),
-      hidePlatform: String(config.HIDE_PLATFORM),
-      blockedUsers: config.BLOCKED_USERS.join(","),
-      blockPrefixCommands: String(config.BLOCK_ALL_PREFIX_COMMANDS),
-      blockedCommands: config.BLOCKED_COMMANDS.join(","),
-      blockLinks: String(config.BLOCK_LINKS)
+  function buildParams() {
+    var channel = normalizeChannel(byId("twitch-channel").value);
+    if (!channel) return null;
+
+    var params = new URLSearchParams();
+    params.set("twitch", channel);
+
+    VALUES.forEach(function (item) {
+      var value = byId(item[0]).value.trim();
+      if (item[3] !== undefined) value = numberInRange(value, item[2], item[3], item[4]);
+      if (value && value !== item[2]) params.set(item[1], value);
     });
-    const url = new URL(window.location.href);
-    url.search = parameters.toString();
-    const token = store.get(localStorage, TOKEN_KEY);
-    url.hash = token ? new URLSearchParams({ rt: token }).toString() : "";
+
+    CHECKBOXES.forEach(function (item) {
+      var checked = byId(item[0]).checked;
+      if (checked !== item[2]) params.set(item[1], checked ? "true" : "false");
+    });
+
+    LISTS.forEach(function (item) {
+      var lines = byId(item[0]).value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      if (lines.length) params.set(item[1], lines.join(","));
+    });
+
+    return params;
+  }
+
+  function buildUrl() {
+    var params = buildParams();
+    if (!params) return "";
+    var url = new URL(window.location.href);
+    url.search = params.toString();
+    var token = read(localStorage, TOKEN_KEY);
+    url.hash = token ? "rt=" + encodeURIComponent(token) : "";
     return url.href;
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+  // ---------- URL -> opções (quando a página abre com ?twitch=...&editor=1) ----------
+  function fillFromUrl() {
+    var query = new URLSearchParams(window.location.search);
+    if (!query.has("twitch")) return;
 
-    try {
-      elements.overlayUrl.value = buildOverlayUrl(buildConfig());
-      elements.copyUrl.disabled = false;
-      setSaveStatus("URL gerada. Use-a como endereço da fonte de navegador no OBS.", "success");
-    } catch (error) {
-      setSaveStatus(error.message || "Não foi possível gerar a URL.", "error");
-    }
+    byId("twitch-channel").value = query.get("twitch");
+    VALUES.forEach(function (item) {
+      if (query.has(item[1])) byId(item[0]).value = query.get(item[1]);
+    });
+    CHECKBOXES.forEach(function (item) {
+      if (query.has(item[1])) byId(item[0]).checked = ["false", "0", "off", "no"].indexOf(query.get(item[1]).toLowerCase()) === -1;
+    });
+    LISTS.forEach(function (item) {
+      if (query.has(item[1])) byId(item[0]).value = query.get(item[1]).split(",").join("\n");
+    });
   }
 
-  async function copyUrl() {
-    if (!elements.overlayUrl.value) return;
-    try {
-      await navigator.clipboard.writeText(elements.overlayUrl.value);
-    } catch {
-      elements.overlayUrl.select();
+  // ---------- Prévia e URL na tela ----------
+  function updatePreview() {
+    var preview = byId("preview");
+    var size = numberInRange(byId("chat-font-size").value, "20", 12, 48);
+    preview.style.fontFamily = FONTS[byId("chat-font-family").value] || FONTS.system;
+    preview.style.fontSize = size + "px";
+    preview.style.fontWeight = byId("chat-font-weight").value;
+    byId("preview-text").style.color = byId("twitch-message-color").value;
+    preview.style.textShadow = byId("enable-text-shadow").checked ? "1px 1px 3px #000, 0 0 2px #000" : "none";
+  }
+
+  function showStatus(message) { byId("url-status").textContent = message; }
+
+  function update() {
+    var url = buildUrl();
+    byId("overlay-url").value = url;
+    byId("copy-url").disabled = !url;
+    byId("open-preview").disabled = !url;
+    showStatus(url && read(localStorage, TOKEN_KEY) ? "Esta URL contém o token dos resgates. Não mostre na live." : "");
+    updatePreview();
+  }
+
+  function copyUrl() {
+    var field = byId("overlay-url");
+    if (!field.value) return;
+    field.select();
+    var done = function () { showStatus("URL copiada!"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(field.value).then(done, function () { document.execCommand("copy"); done(); });
+    } else {
       document.execCommand("copy");
+      done();
     }
-    setSaveStatus("URL copiada.", "success");
   }
 
-  // ===== Resgates de pontos: login direto na Twitch (implicit grant) =====
-  const redirectUri = window.location.origin + window.location.pathname;
+  // Abre o chat numa nova aba com fundo escuro (no OBS o fundo é transparente).
+  function openInBrowser() {
+    var url = buildUrl();
+    if (!url) return;
+    var preview = new URL(url);
+    preview.searchParams.set("preview", "1");
+    window.open(preview.href, "_blank", "noopener");
+  }
+
+  // ---------- Resgates de pontos ----------
+  var redirectUri = window.location.origin + window.location.pathname;
 
   function setRedemptionStatus(message, kind) {
-    elements.redemptionStatus.textContent = message;
-    elements.redemptionStatus.className = `redemption-status${kind ? ` status-${kind}` : ""}`;
+    var status = byId("redemption-status");
+    status.textContent = message;
+    status.className = kind ? "status-" + kind : "";
   }
 
   function formatDuration(seconds) {
-    const days = Math.floor(seconds / 86400);
-    if (days >= 1) return `${days} ${days === 1 ? "dia" : "dias"}`;
-    const hours = Math.max(1, Math.floor(seconds / 3600));
-    return `${hours} ${hours === 1 ? "hora" : "horas"}`;
+    var days = Math.floor(seconds / 86400);
+    if (days >= 1) return days + (days === 1 ? " dia" : " dias");
+    var hours = Math.max(1, Math.floor(seconds / 3600));
+    return hours + (hours === 1 ? " hora" : " horas");
   }
 
-  async function refreshRedemptionStatus() {
-    const token = store.get(localStorage, TOKEN_KEY);
-    elements.redemptionClear.hidden = !token;
+  function validateToken(token) {
+    return fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: "OAuth " + token } });
+  }
+
+  function refreshRedemptionStatus() {
+    var token = read(localStorage, TOKEN_KEY);
+    byId("redemption-clear").hidden = !token;
     if (!token) {
-      setRedemptionStatus(authMessage || "Resgates não autorizados.", authMessage ? "error" : "neutral");
-      return;
+      setRedemptionStatus(authMessage || "Resgates não autorizados.", authMessage ? "error" : "");
+      return Promise.resolve();
     }
 
-    setRedemptionStatus("Verificando autorização …", "neutral");
-    try {
-      const response = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: `OAuth ${token}` } });
+    setRedemptionStatus("Verificando autorização …", "");
+    return validateToken(token).then(function (response) {
       if (response.status === 401) {
-        store.remove(localStorage, TOKEN_KEY);
-        elements.redemptionClear.hidden = true;
+        erase(localStorage, TOKEN_KEY);
+        byId("redemption-clear").hidden = true;
         setRedemptionStatus("A autorização expirou. Autorize de novo.", "error");
+        update();
         return;
       }
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const info = await response.json();
-      const scopeOk = Array.isArray(info.scopes) && info.scopes.includes("channel:read:redemptions");
-      const expires = Number(info.expires_in) > 0 ? ` Expira em cerca de ${formatDuration(info.expires_in)}.` : "";
-      const channel = normalizeChannel(elements.twitchChannel.value);
-      const mismatch = channel && info.login && channel !== String(info.login).toLowerCase()
-        ? ` Atenção: o canal acima é ${channel}, mas o token é de ${info.login}.` : "";
-      setRedemptionStatus(
-        scopeOk ? `Autorizado como ${info.login}.${expires}${mismatch}` : "O token não tem o escopo de resgates. Autorize de novo.",
-        scopeOk && !mismatch ? "success" : "error"
-      );
-    } catch {
-      setRedemptionStatus("Autorização salva, mas não foi possível verificá-la agora.", "neutral");
-    }
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json().then(function (info) {
+        var scopeOk = Array.isArray(info.scopes) && info.scopes.indexOf("channel:read:redemptions") !== -1;
+        var expires = Number(info.expires_in) > 0 ? " Expira em cerca de " + formatDuration(info.expires_in) + "." : "";
+        var channel = normalizeChannel(byId("twitch-channel").value);
+        var mismatch = channel && info.login && channel !== String(info.login).toLowerCase()
+          ? " Atenção: o canal acima é " + channel + ", mas o token é de " + info.login + "." : "";
+        setRedemptionStatus(
+          scopeOk ? "Autorizado como " + info.login + "." + expires + mismatch : "O token não tem o escopo de resgates. Autorize de novo.",
+          scopeOk && !mismatch ? "success" : "error"
+        );
+      });
+    }).catch(function () {
+      setRedemptionStatus("Autorização salva, mas não foi possível verificá-la agora.", "");
+    });
   }
 
   function startAuthorization() {
-    const clientId = elements.redemptionClientId.value.trim();
+    var clientId = byId("redemption-client-id").value.trim();
     if (!/^[a-z0-9]{20,40}$/i.test(clientId)) {
       setRedemptionStatus("Cole o Client ID do aplicativo Twitch (letras e números).", "error");
-      elements.redemptionClientId.focus();
+      byId("redemption-client-id").focus();
       return;
     }
-    store.set(localStorage, CLIENT_ID_KEY, clientId);
+    write(localStorage, CLIENT_ID_KEY, clientId);
 
-    let pendingSearch = "";
-    try {
-      pendingSearch = new URL(buildOverlayUrl(buildConfig())).search;
-    } catch { /* formulário incompleto: volta sem restaurar */ }
-    const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
-    store.set(sessionStorage, OAUTH_STATE_KEY, state);
-    store.set(sessionStorage, PENDING_SEARCH_KEY, pendingSearch);
+    // Guarda as opções atuais para voltar com elas depois do login.
+    var params = buildParams();
+    var state = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (byte) {
+      return ("0" + byte.toString(16)).slice(-2);
+    }).join("");
+    write(sessionStorage, STATE_KEY, state);
+    write(sessionStorage, PENDING_KEY, params ? "?" + params.toString() : "");
 
-    const authorize = new URL("https://id.twitch.tv/oauth2/authorize");
+    var authorize = new URL("https://id.twitch.tv/oauth2/authorize");
     authorize.search = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: "token",
       scope: "channel:read:redemptions",
-      state
+      state: state
     }).toString();
     window.location.assign(authorize.href);
   }
 
-  async function saveManualToken() {
-    const token = elements.manualToken.value.replace(/^oauth:/i, "").trim();
+  function saveManualToken() {
+    var field = byId("manual-token");
+    var token = field.value.replace(/^oauth:/i, "").trim();
     if (!token) {
       setRedemptionStatus("Cole o token primeiro.", "error");
       return;
     }
-    setRedemptionStatus("Verificando token …", "neutral");
-    try {
-      const response = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: `OAuth ${token}` } });
+
+    setRedemptionStatus("Verificando token …", "");
+    validateToken(token).then(function (response) {
       if (response.status === 401) {
         setRedemptionStatus("A Twitch não aceitou esse token (inválido ou expirado).", "error");
         return;
       }
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const info = await response.json();
-      if (!Array.isArray(info.scopes) || !info.scopes.includes("channel:read:redemptions")) {
-        setRedemptionStatus("Esse token não tem o escopo channel:read:redemptions.", "error");
-        return;
-      }
-      store.set(localStorage, TOKEN_KEY, token);
-      elements.manualToken.value = "";
-      authMessage = "";
-      await refreshRedemptionStatus();
-      setSaveStatus("Token salvo. Gere a URL de novo.", "success");
-    } catch {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json().then(function (info) {
+        if (!Array.isArray(info.scopes) || info.scopes.indexOf("channel:read:redemptions") === -1) {
+          setRedemptionStatus("Esse token não tem o escopo channel:read:redemptions.", "error");
+          return;
+        }
+        write(localStorage, TOKEN_KEY, token);
+        field.value = "";
+        authMessage = "";
+        return refreshRedemptionStatus().then(update);
+      });
+    }).catch(function () {
       setRedemptionStatus("Não foi possível verificar o token agora. Tente de novo.", "error");
-    }
+    });
   }
 
-  function openPreview() {
-    try {
-      const preview = new URL(buildOverlayUrl(buildConfig()));
-      preview.searchParams.set("preview", "1");
-      elements.overlayUrl.value = buildOverlayUrl(buildConfig());
-      elements.copyUrl.disabled = false;
-      window.open(preview.href, "_blank", "noopener");
-    } catch (error) {
-      setSaveStatus(error.message || "Não foi possível abrir a prévia.", "error");
-      elements.twitchChannel.focus();
-    }
-  }
+  // ---------- Início ----------
+  fillFromUrl();
+  byId("redemption-redirect").textContent = redirectUri;
+  byId("redemption-client-id").value = read(localStorage, CLIENT_ID_KEY);
 
-  elements.manualTokenSave.addEventListener("click", saveManualToken);
-  elements.openPreview.addEventListener("click", openPreview);
-  elements.redemptionRedirect.textContent = redirectUri;
-  elements.redemptionClientId.value = store.get(localStorage, CLIENT_ID_KEY);
-  elements.redemptionAuthorize.addEventListener("click", startAuthorization);
-  elements.redemptionClear.addEventListener("click", () => {
-    store.remove(localStorage, TOKEN_KEY);
+  byId("configmk").addEventListener("input", update);
+  byId("configmk").addEventListener("change", update);
+  byId("copy-url").addEventListener("click", copyUrl);
+  byId("open-preview").addEventListener("click", openInBrowser);
+  byId("redemption-authorize").addEventListener("click", startAuthorization);
+  byId("manual-token-save").addEventListener("click", saveManualToken);
+  byId("redemption-clear").addEventListener("click", function () {
+    erase(localStorage, TOKEN_KEY);
     authMessage = "";
-    void refreshRedemptionStatus();
-    setSaveStatus("Autorização removida. Gere a URL de novo.", "neutral");
+    refreshRedemptionStatus();
+    update();
   });
 
-  elements.form.addEventListener("submit", handleSubmit);
-  elements.copyUrl.addEventListener("click", copyUrl);
-  elements.blockPrefixCommands.addEventListener("change", syncBlockedCommandsAvailability);
-  bindColorInputs(elements.twitchMessageColor, elements.twitchMessageColorHex);
-  elements.chatFontSize.addEventListener("input", () => {
-    syncTypographyOutputs();
-    syncPreview();
-  });
-  elements.chatFontWeight.addEventListener("input", () => {
-    syncTypographyOutputs();
-    syncPreview();
-  });
-  elements.chatFontFamily.addEventListener("change", syncPreview);
-  [elements.twitchMessageColor, elements.twitchMessageColorHex]
-    .forEach(input => input.addEventListener("input", syncPreview));
-  [elements.enableTextShadow, elements.hideBadges, elements.hideSubBadges, elements.hideGlobalBadge, elements.hidePlatform]
-    .forEach(input => input.addEventListener("change", syncPreview));
-  elements.twitchChannel.addEventListener("blur", () => {
-    elements.twitchChannel.value = normalizeChannel(elements.twitchChannel.value);
-  });
-
-  applyMode();
-  populateForm();
-  void refreshRedemptionStatus();
+  update();
+  refreshRedemptionStatus();
 })();
-
   </script>
 
   <!-- Executa o código do modo escolhido -->

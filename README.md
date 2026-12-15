@@ -8,7 +8,7 @@ Overlay de chat da Twitch para o OBS, com editor para gerar a URL. Tudo fica em 
 
 1. Baixe o `index.html` (ou clone o repositório) e abra no navegador. Você vê o **editor**.
 2. Informe o canal, escolha fonte, cores e o que mostrar (bits, assinaturas, anúncios, 7TV, BetterTTV, FrankerFaceZ…).
-3. Clique em **Gerar URL** e copie a URL.
+3. A URL é montada na hora, enquanto você mexe nas opções. Clique em **Copiar URL**.
 4. No OBS, adicione uma **Fonte de navegador** e cole a URL. O fundo é transparente.
 
 O mesmo arquivo faz as duas coisas: sem parâmetros ele abre o editor; com `?twitch=canal` na URL ele abre o chat. Para voltar a editar uma URL já gerada, acrescente `&editor=1` no final dela.
@@ -55,7 +55,7 @@ Abra **Opções avançadas** no fim do editor. Há duas formas:
 - **Client ID de aplicativo Twitch.** Registre um aplicativo no [console de desenvolvedor da Twitch](https://dev.twitch.tv/console/apps) e cadastre como **OAuth Redirect URL** o endereço mostrado no editor (a própria página, por exemplo `https://raposomk.github.io/chatmk/`). Cole o Client ID, clique em **Autorizar com a Twitch** e entre com a conta do canal. Quem não consegue criar o aplicativo pode pedir a alguém que o crie: o Client ID não é segredo e o token vai direto para o seu navegador.
 - **Colar um token pronto.** Gere um token com o escopo `channel:read:redemptions` (e só ele) em um gerador de terceiros, por exemplo twitchtokengenerator.com, e cole no editor. Só faça isso se confiar no serviço.
 
-Depois, clique em **Gerar URL**. A URL passa a terminar em `#rt=...`, que é o token. Quem tiver a URL consegue ler os resgates do canal, então não a mostre na live. O fragmento depois do `#` não é enviado a nenhum servidor. Os tokens expiram: quando o chat avisar, autorize de novo e gere outra URL.
+Depois, a URL passa a terminar em `#rt=...`, que é o token. Quem tiver a URL consegue ler os resgates do canal, então não a mostre na live. O fragmento depois do `#` não é enviado a nenhum servidor. Os tokens expiram: quando o chat avisar, autorize de novo e gere outra URL.
 
 ### Opção B: relay local (Node)
 
@@ -80,8 +80,9 @@ Sem `#rt=` na URL, o overlay tenta o relay local em `ws://127.0.0.1:8765`. O avi
 ## Arquivos
 
 - `index.html`: editor e overlay (é o único arquivo necessário para usar).
+- `LICENSE`: texto da licença AGPL-3.0.
 - `redemption-relay.js`, `package.json`, `package-lock.json`: relay opcional dos resgates e dependências dele.
-- `test/`: testes.
+- `test/`: testes (`soundlabs.html` é uma página de teste de alertas sonoros).
 - `README.md`: este guia.
 
 ## Créditos e licença
@@ -90,4 +91,4 @@ O ChatMK é baseado no [**multi-chat-overlay**](https://github.com/romestylez/mu
 
 Como obra derivada, o ChatMK é distribuído sob a mesma licença do original, a **GNU Affero General Public License v3.0 (AGPL-3.0)**. O texto completo está em [`LICENSE`](LICENSE). Na prática, quem usar, modificar ou publicar este projeto (inclusive hospedando uma versão modificada na web) precisa manter a mesma licença, manter estes créditos e disponibilizar o código-fonte da sua versão. O `index.html` já inclui no cabeçalho e no rodapé do editor o link para o projeto original e para o código-fonte.
 
-**Modificações feitas neste projeto (2026):** editor e overlay juntos em um único `index.html`, resgates de pontos direto no navegador via EventSub, emblemas e paints de 7TV, BetterTTV e FrankerFaceZ, emblema de dev/apoiador junto dos outros emblemas, correção das opções de mensagens na URL gerada e novo visual do editor.
+**Modificações feitas neste projeto (2026):** editor e overlay juntos em um único `index.html`, resgates de pontos direto no navegador via EventSub, emblemas e paints de 7TV, BetterTTV e FrankerFaceZ, emblema de dev/apoiador junto dos outros emblemas, correção das opções de mensagens na URL gerada e página de configuração reescrita do zero (HTML, CSS e JS próprios, layout simples com caixas de marcar).
