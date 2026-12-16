@@ -11,7 +11,7 @@ Overlay de chat da Twitch para o OBS, com editor para gerar a URL. Tudo fica em 
 3. A URL é montada na hora, enquanto você mexe nas opções. Clique em **Copiar URL**.
 4. No OBS, adicione uma **Fonte de navegador** e cole a URL. O fundo é transparente.
 
-O mesmo arquivo faz as duas coisas: sem parâmetros ele abre o editor; com `?twitch=canal` na URL ele abre o chat. Para voltar a editar uma URL já gerada, acrescente `&editor=1` no final dela.
+O mesmo arquivo faz as duas coisas: sem parâmetros ele abre o editor; com `?twitch=canal` (ou `?kick=canal`) na URL ele abre o chat. Para voltar a editar uma URL já gerada, acrescente `&editor=1` no final dela.
 
 ### Emblemas e paints de 7TV, BetterTTV e FrankerFaceZ
 
@@ -47,6 +47,18 @@ Os emblemas de moderador, VIP, dev e apoiador estão embutidos no começo do `js
 Para dar o emblema de apoiador a alguém, abra o `apoiadores.txt`, escreva o nome de usuário da Twitch em uma linha nova e salve. Linhas que começam com `#` são comentários. O chat lê esse arquivo toda vez que abre, então não precisa gerar a URL de novo; no GitHub Pages a lista nova leva 1 ou 2 minutos para valer. O arquivo só é lido quando a página é aberta por um endereço `https://` (como o do GitHub Pages). Abrindo o `index.html` direto do disco, o chat funciona normal, só sem o emblema de apoiador.
 
 Se você usava a URL antiga com `chat.html`, gere de novo no editor ou troque `chat.html` por `index.html` na URL.
+
+## Chat da Kick (junto com a Twitch)
+
+Dá para mostrar a Twitch, a Kick ou as duas na mesma lista. Quando as duas estão ligadas, cada mensagem ganha uma bolinha de origem (roxa = Twitch, verde = Kick); dá para esconder com `&hidePlatform=true`.
+
+1. No editor, preencha **Nome do canal na Kick** e o **ID da sala da Kick**.
+2. O ID da sala é um número que a Kick usa no lugar do nome. O botão **Buscar o ID sozinho** tenta descobri-lo; a Kick costuma bloquear essa busca. Se bloquear, abra o link ao lado do botão, procure `"chatroom":{"id":` e cole o número no campo. O ID não muda de uma live para outra.
+3. Na URL, isso vira `kick=canal&kickChatroom=ID`.
+
+O que aparece: mensagens (com resposta `@usuario`), emotes da Kick, emblemas de moderador/VIP e etiquetas de streamer/sub/fundador/OG, novas assinaturas, presentes de assinatura, e mensagens removidas quando a Kick apaga ou bane. Os emotes 7TV, BetterTTV e FrankerFaceZ já carregados também funcionam no texto da Kick.
+
+Limites: não existem Bits na Kick; Kicks (presentes), seguidores e resgates da Kick não aparecem (a Kick só entrega isso pela API oficial, que exige servidor). A leitura usa o WebSocket público que o próprio site kick.com usa, que **não é uma API oficial**: se a Kick mudar algo, esta parte pode parar. Se a chave do WebSocket mudar, dá para testar uma nova com `&kickKey=CHAVE` na URL.
 
 ## Resgates de pontos do canal
 

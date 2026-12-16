@@ -338,6 +338,29 @@ body {
 }
 
 
+.source-dot {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+.source-dot.source-twitch { background: #9146ff; }
+.source-dot.source-kick { background: #53fc18; }
+.kick-tag {
+    display: inline-block;
+    font-size: 0.6em;
+    font-weight: 700;
+    line-height: 1.5;
+    padding: 0 0.4em;
+    margin-right: 3px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    vertical-align: middle;
+}
+
 .platform-icon {
     height: 0.9em;
     vertical-align: middle;
@@ -420,7 +443,7 @@ body {
   <script>
     (function () {
       var params = new URLSearchParams(location.search);
-      var mode = params.has("twitch") && !params.has("editor") ? "overlay" : "config";
+      var mode = (params.has("twitch") || params.has("kick")) && !params.has("editor") ? "overlay" : "config";
       document.documentElement.dataset.mode = mode;
       document.title = mode === "overlay" ? "Chat Overlay" : "ChatMk – Configuração";
       document.getElementById("css-" + mode).media = "all";
@@ -434,12 +457,20 @@ body {
     <!-- Caixa principal: todas as opções -->
     <div class="box">
       <h1>ChatMK</h1>
-      <p class="hint">Chat da Twitch para o OBS. Preencha, copie a URL e cole em uma Fonte de navegador.</p>
+      <p class="hint">Chat da Twitch e da Kick para o OBS. Preencha, copie a URL e cole em uma Fonte de navegador.</p>
 
       <h2>Canal</h2>
       <label>Nome do canal na Twitch
         <input id="twitch-channel" type="text" autocomplete="off" placeholder="Ex.: romestylez">
       </label>
+      <label>Nome do canal na Kick (opcional)
+        <input id="kick-channel" type="text" autocomplete="off" placeholder="Ex.: xqc">
+      </label>
+      <label>ID da sala da Kick
+        <input id="kick-chatroom" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 27670567">
+      </label>
+      <p class="hint" id="kick-help">A Kick usa um número (ID da sala) em vez do nome. <button type="button" id="kick-find">Buscar o ID sozinho</button> <a id="kick-link" href="https://kick.com/api/v2/channels/" target="_blank" rel="noopener">abrir a página do ID</a> (procure por <code>"chatroom":{"id":</code>).</p>
+      <p class="hint" id="kick-status"></p>
 
       <h2>Mensagens</h2>
       <label><input id="enable-me" type="checkbox" checked>Ações (/me)</label>
@@ -630,6 +661,22 @@ const URL_CONFIG = {};
 const twitchFromUrl = urlParam("twitch", "twitchChannel");
 if (twitchFromUrl !== null) URL_CONFIG.TWITCH_CHANNEL = normalizedChannel(twitchFromUrl);
 
+// Kick: nome do canal + ID da sala (chatroom). A chave do Pusher só é necessária se a Kick trocar a atual.
+function normalizedKickChannel(value) {
+  return String(value || "")
+    .trim()
+    .replace(/^https?:\/\/(?:www\.)?kick\.com\//i, "")
+    .split(/[\/?#]/)[0]
+    .replace(/^@/, "")
+    .toLowerCase();
+}
+const kickFromUrl = urlParam("kick", "kickChannel");
+if (kickFromUrl !== null) URL_CONFIG.KICK_CHANNEL = normalizedKickChannel(kickFromUrl);
+const kickRoomFromUrl = urlParam("kickChatroom", "kickRoom");
+if (kickRoomFromUrl !== null) URL_CONFIG.KICK_CHATROOM_ID = String(kickRoomFromUrl).replace(/\D/g, "");
+const kickKeyFromUrl = urlParam("kickKey");
+if (kickKeyFromUrl !== null) URL_CONFIG.KICK_PUSHER_KEY = String(kickKeyFromUrl).replace(/[^a-z0-9]/gi, "");
+
 for (const [urlName, configName] of [
   ["twitchOAuth", "TWITCH_OAUTH"], ["oauth", "TWITCH_OAUTH"],
   ["twitchUsername", "TWITCH_USERNAME"], ["username", "TWITCH_USERNAME"],
@@ -683,6 +730,12 @@ const OVERLAY_CONFIG = URL_CONFIG;
 const TWITCH_CHANNEL       = OVERLAY_CONFIG.TWITCH_CHANNEL || "";
 const TWITCH_OAUTH         = OVERLAY_CONFIG.TWITCH_OAUTH || "";
 const TWITCH_USERNAME      = OVERLAY_CONFIG.TWITCH_USERNAME || TWITCH_CHANNEL;
+const KICK_CHANNEL         = OVERLAY_CONFIG.KICK_CHANNEL || "";
+const KICK_CHATROOM_ID     = OVERLAY_CONFIG.KICK_CHATROOM_ID || "";
+const KICK_PUSHER_KEYS     = OVERLAY_CONFIG.KICK_PUSHER_KEY
+  ? [OVERLAY_CONFIG.KICK_PUSHER_KEY]
+  : ["32cbd69e4b950bf97679", "eb1d5f283081a78b932c"];
+const SHOW_SOURCE_DOT      = !!TWITCH_CHANNEL && !!KICK_CHANNEL && OVERLAY_CONFIG.HIDE_PLATFORM !== true;
 
 const SEVENTV_USER_ID      = OVERLAY_CONFIG.SEVENTV_USER_ID || "";
 const BTTV_TWITCH_USER_ID  = OVERLAY_CONFIG.BTTV_TWITCH_USER_ID || "";
@@ -1745,13 +1798,13 @@ function connectDirectRedemptions(token) {
   open();
 }
 
-function showConnectionNotice(text, state) {
-  let notice = chatBox.querySelector(".connection-notice");
+function showConnectionNotice(text, state, source = "twitch") {
+  let notice = chatBox.querySelector(`.connection-${source}`);
   if (!notice) {
     notice = document.createElement("div");
     chatBox.appendChild(notice);
   }
-  notice.className = `system-notice connection-notice ${state}`;
+  notice.className = `system-notice connection-notice connection-${source} ${state}`;
   notice.textContent = text;
   chatBox.scrollTop = chatBox.scrollHeight;
 }
@@ -1799,7 +1852,10 @@ function addMessage(user, text, platform, twitchEmotes = null, nameColor = "#fff
   }
   el.dataset.user = user.toLowerCase();
   if (msgId) el.dataset.msgId = msgId;
-  const renderedText = escapeHtml(presentation.messagePrefix || "") + renderTextWithTwitch(text, twitchEmotes);
+  const renderedText = escapeHtml(presentation.messagePrefix || "") +
+    (platform === "Kick" && presentation.kickText !== undefined
+      ? renderKickText(presentation.kickText)
+      : renderTextWithTwitch(text, twitchEmotes));
 
   const messageColor = TWITCH_MESSAGE_COLOR;
   const safeNameColor = configuredColor(nameColor, "#ffffff");
@@ -1808,14 +1864,17 @@ function addMessage(user, text, platform, twitchEmotes = null, nameColor = "#fff
     : presentation.redemption
       ? '<span class="message-event-label redemption-label">RESGATE</span>'
       : "";
-  const creditBadgeHtml = getChatCreditBadgeHtml(user);
+  const creditBadgeHtml = platform === "Kick" ? "" : getChatCreditBadgeHtml(user);
+  const sourceDotHtml = SHOW_SOURCE_DOT
+    ? `<span class="source-dot source-${platform === "Kick" ? "kick" : "twitch"}" title="${platform === "Kick" ? "Kick" : "Twitch"}"></span>`
+    : "";
   const usernameHtml = presentation.action
     ? `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}</span>`
     : `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}:</span>`;
 
   // Todos os emblemas (Twitch, crédito, 7TV, BTTV, FFZ) ficam juntos neste grupo, antes do nome.
   el.innerHTML =
-  `   <span class="badge-group">${SHOW_BADGES ? badgesHtml : ""}${creditBadgeHtml}</span>
+  `   ${sourceDotHtml}<span class="badge-group">${SHOW_BADGES ? badgesHtml : ""}${creditBadgeHtml}</span>
    ${eventLabel}
    ${usernameHtml}
    <span class="message-text" style="color:${messageColor}">${renderedText}</span>`;
@@ -1963,6 +2022,187 @@ function connectTwitch() {
 }
 
 
+// ===== Kick =====
+// Lê o chat público da Kick pelo mesmo WebSocket (Pusher) que o site kick.com usa. Não precisa de login.
+// É uma via NÃO oficial: se a Kick mudar algo, esta parte pode parar de funcionar.
+const KICK_TAGS = { broadcaster: "STREAMER", subscriber: "SUB", founder: "FUNDADOR", og: "OG", verified: "✓", sub_gifter: "PRESENTEADOR" };
+
+function kickEmoteUrl(id) {
+  return `https://files.kick.com/emotes/${String(id).replace(/\D/g, "")}/fullsize`;
+}
+
+// Mensagem da Kick: emotes chegam como [emote:ID:nome]; o resto passa pelos emotes 7TV/BTTV/FFZ.
+function renderKickText(text) {
+  const raw = String(text || "");
+  let output = "";
+  let last = 0;
+  const pattern = /\[emote:(\d+):([^\]]*)\]/g;
+  let match;
+  while ((match = pattern.exec(raw)) !== null) {
+    if (match.index > last) output += renderText7TV_BTTV(raw.substring(last, match.index));
+    output += `<img class="emote" src="${kickEmoteUrl(match[1])}" alt="${escapeHtml(match[2])}">`;
+    last = pattern.lastIndex;
+  }
+  if (last < raw.length) output += renderText7TV_BTTV(raw.substring(last));
+  return output;
+}
+
+function buildKickBadgesHtml(badges) {
+  return (Array.isArray(badges) ? badges : []).map(badge => {
+    const type = String(badge && badge.type || "");
+    if (type === "moderator") return twitchBadgeImage(BUILT_IN_IMAGES.moderator, "Moderator");
+    if (type === "vip") return twitchBadgeImage(BUILT_IN_IMAGES.vip, "VIP");
+    if (KICK_TAGS[type]) return `<span class="kick-tag" title="${escapeHtml(String(badge.text || type))}">${KICK_TAGS[type]}</span>`;
+    return "";
+  }).join("");
+}
+
+function kickPlainText(content) {
+  return String(content || "").replace(/\[emote:\d+:([^\]]*)\]/g, "$1");
+}
+
+const kickSeen = new Map(); // evita mostrar duas vezes o mesmo evento (a Kick repete alguns em dois canais)
+function kickAlreadySeen(key) {
+  const now = Date.now();
+  for (const [k, t] of kickSeen) if (now - t > 30000) kickSeen.delete(k);
+  if (kickSeen.has(key)) return true;
+  kickSeen.set(key, now);
+  return false;
+}
+
+function handleKickEvent(eventName, data) {
+  const name = String(eventName || "").replace(/^App\\Events\\/, "");
+
+  if (name === "ChatMessageEvent" || name === "ChatMessageSentEvent") {
+    const sender = data.sender || {};
+    const user = sender.username || sender.slug;
+    const content = data.content !== undefined ? data.content : data.message;
+    if (!user || content === undefined || content === null) return;
+    if (data.id && kickAlreadySeen("m:" + data.id)) return;
+    const identity = sender.identity || {};
+    const original = data.metadata && data.metadata.original_sender;
+    const prefix = original && original.username ? `@${original.username} ` : "";
+    const action = /^\/me\s/i.test(String(content));
+    const text = action ? String(content).replace(/^\/me\s+/i, "") : String(content);
+    if (action && !ENABLE_ME) return;
+    addMessage(user, kickPlainText(text), "Kick", null, identity.color || "rgb(151, 151, 151)",
+      buildKickBadgesHtml(identity.badges), data.id || null,
+      { action, messagePrefix: prefix, kickText: text });
+    return;
+  }
+
+  if (name === "SubscriptionEvent") {
+    if (!ENABLE_SUBSCRIPTIONS || !data.username) return;
+    const months = Number(data.months) || 1;
+    if (kickAlreadySeen(`s:${data.username}:${months}`)) return;
+    addMessage(data.username, months > 1 ? `renovou a assinatura (${months} meses)!` : "se inscreveu no canal!",
+      "Kick", null, "#53fc18", "", null, { subscription: true });
+    return;
+  }
+
+  if (name === "GiftedSubscriptionsEvent") {
+    if (!ENABLE_SUBSCRIPTIONS) return;
+    const gifter = data.gifter_username || "Alguém";
+    const lucky = Array.isArray(data.gifted_usernames) ? data.gifted_usernames : [];
+    if (kickAlreadySeen(`g:${gifter}:${lucky.join(",")}`)) return;
+    const total = lucky.length || Number(data.gifted_total) || 1;
+    const list = lucky.length ? `: ${lucky.slice(0, 5).join(", ")}${lucky.length > 5 ? "…" : ""}` : "";
+    addMessage(gifter, `presenteou ${total} ${total === 1 ? "assinatura" : "assinaturas"}${list}`,
+      "Kick", null, "#53fc18", "", null, { subscription: true });
+    return;
+  }
+
+  if (name === "MessageDeletedEvent") {
+    const id = (data.message && data.message.id) || data.id;
+    if (!id) return;
+    [...document.querySelectorAll("[data-msg-id]")]
+      .filter(element => element.dataset.msgId === id)
+      .forEach(element => element.remove());
+    return;
+  }
+
+  if (name === "UserBannedEvent") {
+    const user = data.user && data.user.username;
+    if (!user) return;
+    const lowered = String(user).toLowerCase();
+    [...document.querySelectorAll("[data-user]")]
+      .filter(element => element.dataset.user === lowered)
+      .forEach(element => element.remove());
+  }
+}
+
+async function resolveKickChatroomId() {
+  if (KICK_CHATROOM_ID) return KICK_CHATROOM_ID;
+  // Tentativa automática. A Kick costuma bloquear (Cloudflare/CORS); se falhar, use &kickChatroom=ID na URL.
+  try {
+    const response = await fetch(`https://kick.com/api/v2/channels/${encodeURIComponent(KICK_CHANNEL)}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const info = await response.json();
+    const id = info && info.chatroom && info.chatroom.id;
+    if (id) return String(id);
+  } catch (err) {
+    console.warn("[Kick] Não foi possível descobrir o ID da sala sozinho:", err);
+  }
+  return "";
+}
+
+async function connectKick() {
+  showConnectionNotice(`Em conexão com ${KICK_CHANNEL} (Kick)...`, "connecting", "kick");
+  const chatroomId = await resolveKickChatroomId();
+  if (!chatroomId) {
+    showConnectionNotice(
+      `Kick: não achei o ID da sala de ${KICK_CHANNEL}. Cole o ID na página de configuração.`,
+      "connection-error", "kick");
+    return;
+  }
+
+  let keyIndex = 0;
+  let established = false;
+
+  function open() {
+    const key = KICK_PUSHER_KEYS[keyIndex % KICK_PUSHER_KEYS.length];
+    const ws = new WebSocket(`wss://ws-us2.pusher.com/app/${key}?protocol=7&client=js&version=8.4.0&flash=false`);
+    let pingTimer = null;
+    let wasEstablished = false;
+
+    ws.onmessage = event => {
+      let frame;
+      try { frame = JSON.parse(event.data); } catch (err) { return; }
+      if (!frame || !frame.event) return;
+
+      if (frame.event === "pusher:connection_established") {
+        wasEstablished = true;
+        established = true;
+        for (const channel of [`chatrooms.${chatroomId}.v2`, `chatroom_${chatroomId}`]) {
+          ws.send(JSON.stringify({ event: "pusher:subscribe", data: { auth: "", channel } }));
+        }
+        showConnectionNotice(`Conectado ao canal ${KICK_CHANNEL} (Kick).`, "connected", "kick");
+        pingTimer = setInterval(() => { try { ws.send(JSON.stringify({ event: "pusher:ping", data: {} })); } catch (err) {} }, 60000);
+        return;
+      }
+      if (frame.event === "pusher:ping") { ws.send(JSON.stringify({ event: "pusher:pong", data: {} })); return; }
+      if (frame.event.indexOf("pusher") === 0) return;
+
+      let data = frame.data;
+      if (typeof data === "string") {
+        try { data = JSON.parse(data); } catch (err) { return; }
+      }
+      if (data && typeof data === "object") handleKickEvent(frame.event, data);
+    };
+
+    ws.onerror = () => {};
+    ws.onclose = () => {
+      if (pingTimer) clearInterval(pingTimer);
+      // Chave recusada ou nunca conectou: tenta a próxima chave conhecida.
+      if (!wasEstablished) keyIndex += 1;
+      showConnectionNotice(`Conexão com a Kick encerrada. Tentando de novo...`, "connection-error", "kick");
+      setTimeout(open, wasEstablished ? 3000 : 5000);
+    };
+  }
+  open();
+}
+
+
 // ===== Start =====
 (async () => {
   void loadChatCredits();
@@ -1985,8 +2225,10 @@ function connectTwitch() {
     const redemptionToken = readRedemptionToken();
     if (redemptionToken && typeof fetch === "function") connectDirectRedemptions(redemptionToken);
     else connectRedemptionRelay();
-  } else {
-    console.warn("[Twitch] Nenhum canal configurado");
+  }
+  if (KICK_CHANNEL) connectKick();
+  if (!TWITCH_CHANNEL && !KICK_CHANNEL) {
+    console.warn("[ChatMK] Nenhum canal configurado");
     addSystemNotice("Nenhum canal na URL. Gere a URL na página de configuração (index.html).", "redemption-status-error");
   }
 
@@ -2081,6 +2323,14 @@ function connectTwitch() {
       .toLowerCase();
   }
 
+  function normalizeKick(text) {
+    return String(text || "").trim()
+      .replace(/^https?:\/\/(?:www\.)?kick\.com\//i, "")
+      .split(/[\/?#]/)[0]
+      .replace(/^@/, "")
+      .toLowerCase();
+  }
+
   function numberInRange(text, fallback, min, max) {
     var number = parseInt(text, 10);
     if (isNaN(number)) return fallback;
@@ -2089,10 +2339,16 @@ function connectTwitch() {
 
   function buildParams() {
     var channel = normalizeChannel(byId("twitch-channel").value);
-    if (!channel) return null;
+    var kick = normalizeKick(byId("kick-channel").value);
+    if (!channel && !kick) return null;
 
     var params = new URLSearchParams();
-    params.set("twitch", channel);
+    if (channel) params.set("twitch", channel);
+    if (kick) {
+      params.set("kick", kick);
+      var room = byId("kick-chatroom").value.replace(/\D/g, "");
+      if (room) params.set("kickChatroom", room);
+    }
 
     VALUES.forEach(function (item) {
       var value = byId(item[0]).value.trim();
@@ -2119,16 +2375,19 @@ function connectTwitch() {
     var url = new URL(window.location.href);
     url.search = params.toString();
     var token = read(localStorage, TOKEN_KEY);
-    url.hash = token ? "rt=" + encodeURIComponent(token) : "";
+    // O token de resgates só serve para a Twitch; sem canal da Twitch ele não vai para a URL.
+    url.hash = token && params.has("twitch") ? "rt=" + encodeURIComponent(token) : "";
     return url.href;
   }
 
   // ---------- URL -> opções (quando a página abre com ?twitch=...&editor=1) ----------
   function fillFromUrl() {
     var query = new URLSearchParams(window.location.search);
-    if (!query.has("twitch")) return;
+    if (!query.has("twitch") && !query.has("kick")) return;
 
-    byId("twitch-channel").value = query.get("twitch");
+    byId("twitch-channel").value = query.get("twitch") || "";
+    byId("kick-channel").value = query.get("kick") || "";
+    byId("kick-chatroom").value = query.get("kickChatroom") || "";
     VALUES.forEach(function (item) {
       if (query.has(item[1])) byId(item[0]).value = query.get(item[1]);
     });
@@ -2296,8 +2555,39 @@ function connectTwitch() {
     });
   }
 
+  // ---------- Kick: ID da sala ----------
+  function updateKickLink() {
+    var kick = normalizeKick(byId("kick-channel").value);
+    byId("kick-link").href = "https://kick.com/api/v2/channels/" + encodeURIComponent(kick);
+  }
+
+  function findKickRoom() {
+    var kick = normalizeKick(byId("kick-channel").value);
+    var status = byId("kick-status");
+    if (!kick) { status.textContent = "Digite primeiro o nome do canal da Kick."; return; }
+    status.textContent = "Buscando …";
+    fetch("https://kick.com/api/v2/channels/" + encodeURIComponent(kick))
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (info) {
+        var id = info && info.chatroom && info.chatroom.id;
+        if (!id) throw new Error("sem chatroom");
+        byId("kick-chatroom").value = String(id);
+        status.textContent = "ID encontrado: " + id + ".";
+        update();
+      })
+      .catch(function () {
+        status.textContent = "A Kick bloqueou a busca automática. Abra o link ao lado, procure \"chatroom\":{\"id\": e cole o número no campo.";
+      });
+  }
+
   // ---------- Início ----------
   fillFromUrl();
+  updateKickLink();
+  byId("kick-channel").addEventListener("input", updateKickLink);
+  byId("kick-find").addEventListener("click", findKickRoom);
   byId("redemption-redirect").textContent = redirectUri;
   byId("redemption-client-id").value = read(localStorage, CLIENT_ID_KEY);
 

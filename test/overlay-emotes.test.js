@@ -12,7 +12,8 @@ function loadOverlay(search, exportsSource) {
     appendChild(node) { this.childNodes.push(node); },
     removeChild(node) { this.childNodes.splice(this.childNodes.indexOf(node), 1); },
     querySelector(selector) {
-      return this.childNodes.find(node => selector === ".connection-notice" && node.className.includes("connection-notice")) || null;
+      const wanted = selector.startsWith(".") ? selector.slice(1) : null;
+      return this.childNodes.find(node => wanted && String(node.className).split(/\s+/).includes(wanted)) || null;
     }
   };
   const document = {
@@ -38,6 +39,8 @@ function loadOverlay(search, exportsSource) {
     document,
     setTimeout,
     clearTimeout,
+    setInterval: () => 0,
+    clearInterval: () => {},
     WebSocket: MockWebSocket
   };
   context.window = { ...context, location: { origin: "https://multichat.example", search } };
@@ -260,4 +263,55 @@ test("apoiadores.txt in the repository lists the current supporter", () => {
     "globalThis.__overlayTest = { parseSupporterList };"
   );
   assert.ok(overlay.parseSupporterList(text).includes("botspammador_"));
+});
+
+
+test("Kick: emotes [emote:ID:nome] viram imagens e o texto é escapado", () => {
+  const overlay = loadOverlay(
+    "?kick=xqc&kickChatroom=123&7tv=false&bttv=false&ffz=false",
+    "globalThis.__overlayTest = { renderKickText, buildKickBadgesHtml, kickPlainText, config: OVERLAY_CONFIG };"
+  );
+  assert.equal(overlay.config.KICK_CHANNEL, "xqc");
+  assert.equal(overlay.config.KICK_CHATROOM_ID, "123");
+
+  const html = overlay.renderKickText("oi [emote:2506823:azzzjh] <b>x</b>");
+  assert.match(html, /<img class="emote" src="https:\/\/files\.kick\.com\/emotes\/2506823\/fullsize" alt="azzzjh">/);
+  assert.ok(!html.includes("<b>"), "HTML da mensagem precisa ser escapado");
+  assert.equal(overlay.kickPlainText("a [emote:1:pog] b"), "a pog b");
+
+  const badges = overlay.buildKickBadgesHtml([{ type: "moderator" }, { type: "vip" }, { type: "subscriber", text: "Sub" }, { type: "desconhecido" }]);
+  assert.match(badges, /title="Moderator"/);
+  assert.match(badges, /title="VIP"/);
+  assert.match(badges, /kick-tag/);
+  assert.equal(overlay.buildKickBadgesHtml(null), "");
+});
+
+test("Kick: conecta no Pusher, entra nos canais da sala e responde ao ping", async () => {
+  const overlay = loadOverlay(
+    "?kick=xqc&kickChatroom=777&7tv=false&bttv=false&ffz=false",
+    "globalThis.__overlayTest = { sockets: WebSocket.instances };"
+  );
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const socket = overlay.sockets.find(item => item.url.includes("pusher.com"));
+  assert.ok(socket, "o chat da Kick deveria abrir o WebSocket do Pusher");
+  assert.match(socket.url, /^wss:\/\/ws-us2\.pusher\.com\/app\/32cbd69e4b950bf97679\?protocol=7/);
+  assert.ok(!overlay.sockets.some(item => item.url.includes("irc-ws")), "sem canal da Twitch não conecta na Twitch");
+
+  socket.onmessage({ data: JSON.stringify({ event: "pusher:connection_established", data: "{}" }) });
+  const channels = socket.sent.map(text => JSON.parse(text)).filter(m => m.event === "pusher:subscribe").map(m => m.data.channel);
+  assert.deepEqual([...channels], ["chatrooms.777.v2", "chatroom_777"]);
+
+  socket.onmessage({ data: JSON.stringify({ event: "pusher:ping", data: "{}" }) });
+  assert.ok(socket.sent.some(text => JSON.parse(text).event === "pusher:pong"));
+});
+
+test("Kick: ?kick=canal sozinho liga o modo overlay e a chave pode ser trocada pela URL", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /params\.has\("twitch"\) \|\| params\.has\("kick"\)/);
+  const overlay = loadOverlay(
+    "?kick=xqc&kickChatroom=1&kickKey=abc123&7tv=false&bttv=false&ffz=false",
+    "globalThis.__overlayTest = { sockets: WebSocket.instances };"
+  );
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.match(overlay.sockets.find(item => item.url.includes("pusher.com")).url, /\/app\/abc123\?/);
 });
