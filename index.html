@@ -7,7 +7,7 @@
   • Para voltar a editar uma URL já gerada, acrescente &editor=1 no final dela.
 
   Para ter a sua própria versão: baixe este arquivo, abra no navegador ou publique (ex.: GitHub Pages).
-  Para trocar a lista de devs/apoiadores, edite o bloco <script id="credits"> perto do fim do arquivo.
+  Os apoiadores ficam no arquivo apoiadores.txt (um nome por linha); os devs, no bloco <script id="credits">.
 
   ----------------------------------------------------------------------------------------------
   CRÉDITOS E LICENÇA
@@ -562,15 +562,12 @@ body {
   <!-- ===== OVERLAY ===== -->
   <div id="chat"></div>
 
-  <!-- Lista de créditos: nomes (em minúsculas) que ganham o emblema de dev ou de apoiador no chat -->
+  <!-- Devs: nomes (em minúsculas) que ganham o emblema de dev no chat. Os apoiadores ficam no arquivo apoiadores.txt -->
   <script type="application/json" id="credits">
 {
   "dev": [
     "sobrelibras",
     "raposomk"
-  ],
-  "apoiadores": [
-    "botspammador_"
   ]
 }
   </script>
@@ -756,22 +753,38 @@ let redemptionRelayUnavailableNoticeShown = false;
 const recentRedemptions = new Map();
 const chatCreditRoles = new Map();
 
-// A lista de créditos fica no bloco <script id="credits"> desta página.
-function loadChatCredits() {
-  const raw = document.getElementById("credits")?.textContent;
-  if (!raw) return;
+// Devs: bloco <script id="credits"> desta página. Apoiadores: arquivo apoiadores.txt (um nome por linha).
+function parseSupporterList(text) {
+  return String(text || "")
+    .split(/\r?\n/)
+    .map(line => line.replace(/#.*/, "").trim().replace(/^@/, "").toLowerCase())
+    .filter(Boolean);
+}
 
-  try {
-    const credits = JSON.parse(raw);
-    for (const username of credits.dev || []) {
-      chatCreditRoles.set(String(username).toLowerCase(), "dev");
+async function loadChatCredits() {
+  const raw = document.getElementById("credits")?.textContent;
+  if (raw) {
+    try {
+      for (const username of JSON.parse(raw).dev || []) {
+        chatCreditRoles.set(String(username).toLowerCase(), "dev");
+      }
+      applyChatCreditBadges();
+    } catch (error) {
+      console.warn("[Créditos] Lista de devs inválida:", error);
     }
-    for (const username of credits.apoiadores || []) {
-      chatCreditRoles.set(String(username).toLowerCase(), "apoiador");
+  }
+
+  // Sem o arquivo (ou fora de um servidor), o chat funciona normal, só sem o emblema de apoiador.
+  if (typeof fetch !== "function") return;
+  try {
+    const response = await fetch(new URL("apoiadores.txt", document.baseURI), { cache: "no-cache" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    for (const username of parseSupporterList(await response.text())) {
+      if (!chatCreditRoles.has(username)) chatCreditRoles.set(username, "apoiador");
     }
     applyChatCreditBadges();
   } catch (error) {
-    console.warn("[Créditos] Lista de créditos inválida:", error);
+    console.warn("[Créditos] Não foi possível ler apoiadores.txt:", error);
   }
 }
 

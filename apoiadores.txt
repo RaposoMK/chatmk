@@ -1,0 +1,5 @@
+# Apoiadores do chat: um nome de usuário da Twitch por linha.
+# Quem estiver aqui ganha o emblema de apoiador. Linhas que começam com # são ignoradas.
+# Para adicionar alguém, escreva o nome em uma linha nova e salve.
+# O chat pode levar 1 ou 2 minutos para usar a lista nova (tempo do GitHub Pages publicar).
+botspammador_

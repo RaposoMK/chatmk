@@ -8,6 +8,7 @@ function loadOverlay(search, exportsSource) {
   const chat = {
     style: {},
     childNodes: [],
+    querySelectorAll: () => [],
     appendChild(node) { this.childNodes.push(node); },
     removeChild(node) { this.childNodes.splice(this.childNodes.indexOf(node), 1); },
     querySelector(selector) {
@@ -154,12 +155,13 @@ test("overlay maps dev and supporter names to chat badges", () => {
   assert.equal(overlay.getChatCreditBadgeHtml("outra_pessoa"), "");
 });
 
-test("index.html is a single page with editor and overlay and no external assets", () => {
+test("index.html is a single page with editor and overlay; the only local file it uses is the favicon", () => {
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   for (const id of ["css-config", "css-overlay", "js-overlay", "js-config", "credits", "configmk", "chat"]) {
     assert.ok(html.includes(`id="${id}"`), `falta id="${id}"`);
   }
-  assert.doesNotMatch(html, /<(?:link|img|script|source|a)\b[^>]*\b(?:src|href)="(?!data:|https:\/\/|#|\$\{)[^"]+"/, "referência a arquivo local");
+  assert.doesNotMatch(html, /<(?:link|img|script|source|a)\b[^>]*\b(?:src|href)="(?!data:|https:\/\/|#|\$\{|test\/favicon\.ico")[^"]+"/, "referência a arquivo local");
+  assert.ok(fs.existsSync(path.join(__dirname, "favicon.ico")), "test/favicon.ico não existe");
   assert.doesNotMatch(html, /img\/[a-z_]+\.png/);
 });
 
@@ -215,4 +217,47 @@ test("BetterTTV and FrankerFaceZ badge lists are indexed by Twitch user id", () 
   assert.equal(badges[0].url, "https://cdn.frankerfacez.com/badge/1/4");
   assert.equal(badges[0].color, "#755000");
   assert.equal(overlay.ffzBadgesByUser.has("789"), true);
+});
+
+test("supporters are read from apoiadores.txt, one name per line, and devs keep their role", async () => {
+  const overlay = loadOverlay(
+    "?twitch=cellbit&7tv=false&bttv=false&ffz=false",
+    `globalThis.fetch = async url => {
+       globalThis.__fetchedUrl = String(url);
+       return { ok: true, text: async () => "# comentario\\n@Fulano\\n  CICLANO  # depois\\n\\nsobrelibras\\n" };
+     };
+     globalThis.__overlayTest = { loadChatCredits, chatCreditRoles, parseSupporterList, fetchedUrl: () => globalThis.__fetchedUrl };`
+  );
+
+  assert.deepEqual(
+    [...overlay.parseSupporterList("# c\r\n@Fulano\r\n\r\n  CICLANO  # x\r\n")],
+    ["fulano", "ciclano"]
+  );
+
+  overlay.chatCreditRoles.set("sobrelibras", "dev");
+  await overlay.loadChatCredits();
+  assert.equal(overlay.fetchedUrl(), "https://multichat.example/apoiadores.txt");
+  assert.equal(overlay.chatCreditRoles.get("fulano"), "apoiador");
+  assert.equal(overlay.chatCreditRoles.get("ciclano"), "apoiador");
+  assert.equal(overlay.chatCreditRoles.get("sobrelibras"), "dev");
+});
+
+test("chat keeps working when apoiadores.txt cannot be loaded", async () => {
+  const overlay = loadOverlay(
+    "?twitch=cellbit&7tv=false&bttv=false&ffz=false",
+    `globalThis.console = { ...console, warn() {} };
+     globalThis.fetch = async () => ({ ok: false, status: 404 });
+     globalThis.__overlayTest = { loadChatCredits, chatCreditRoles };`
+  );
+  await overlay.loadChatCredits();
+  assert.equal(overlay.chatCreditRoles.size, 0);
+});
+
+test("apoiadores.txt in the repository lists the current supporter", () => {
+  const text = fs.readFileSync(path.join(__dirname, "..", "apoiadores.txt"), "utf8");
+  const overlay = loadOverlay(
+    "?twitch=cellbit&7tv=false&bttv=false&ffz=false",
+    "globalThis.__overlayTest = { parseSupporterList };"
+  );
+  assert.ok(overlay.parseSupporterList(text).includes("botspammador_"));
 });

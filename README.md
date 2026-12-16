@@ -1,6 +1,6 @@
 # ChatMK
 
-Overlay de chat da Twitch para o OBS, com editor para gerar a URL. Tudo fica em **um único arquivo: `index.html`**.
+Overlay de chat da Twitch para o OBS, com editor para gerar a URL. Tudo fica em **um único arquivo: `index.html`**. A lista de apoiadores fica em `apoiadores.txt` e o ícone da aba em `test/favicon.ico`.
 
 > Baseado no [multi-chat-overlay](https://github.com/romestylez/multi-chat-overlay) de **romestylez**. Veja [Créditos e licença](#créditos-e-licença).
 
@@ -36,11 +36,15 @@ Não precisa instalar nada. Edite o `index.html` em qualquer editor de texto. El
 | `<style id="css-config">` | estilo do editor |
 | `<style id="css-overlay">` | estilo do chat |
 | corpo da página (`#configmk`, `#chat`) | tela do editor e área do chat |
-| `<script id="credits">` | lista de nomes que ganham o emblema **dev** ou **apoiador** no chat (troque pelos seus ou deixe a lista vazia) |
+| `<script id="credits">` | lista de nomes que ganham o emblema **dev** no chat (troque pelos seus ou deixe a lista vazia). Os apoiadores ficam em `apoiadores.txt` |
 | `<script id="js-overlay">` | código do chat |
 | `<script id="js-config">` | código do editor |
 
 Os emblemas de moderador, VIP, dev e apoiador estão embutidos no começo do `js-overlay`, em `BUILT_IN_IMAGES`. Para usar outra imagem, troque o endereço `data:...` por um link.
+
+### Apoiadores
+
+Para dar o emblema de apoiador a alguém, abra o `apoiadores.txt`, escreva o nome de usuário da Twitch em uma linha nova e salve. Linhas que começam com `#` são comentários. O chat lê esse arquivo toda vez que abre, então não precisa gerar a URL de novo; no GitHub Pages a lista nova leva 1 ou 2 minutos para valer. O arquivo só é lido quando a página é aberta por um endereço `https://` (como o do GitHub Pages). Abrindo o `index.html` direto do disco, o chat funciona normal, só sem o emblema de apoiador.
 
 Se você usava a URL antiga com `chat.html`, gere de novo no editor ou troque `chat.html` por `index.html` na URL.
 
@@ -80,6 +84,8 @@ Sem `#rt=` na URL, o overlay tenta o relay local em `ws://127.0.0.1:8765`. O avi
 ## Arquivos
 
 - `index.html`: editor e overlay (é o único arquivo necessário para usar).
+- `apoiadores.txt`: lista de apoiadores, um nome por linha (opcional).
+- `test/favicon.ico`: ícone da aba do navegador.
 - `LICENSE`: texto da licença AGPL-3.0.
 - `redemption-relay.js`, `package.json`, `package-lock.json`: relay opcional dos resgates e dependências dele.
 - `test/`: testes (`soundlabs.html` é uma página de teste de alertas sonoros).
