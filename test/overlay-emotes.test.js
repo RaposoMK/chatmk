@@ -149,8 +149,8 @@ test("overlay maps dev and supporter names to chat badges", () => {
   overlay.chatCreditRoles.set("sobrelibras", "dev");
   overlay.chatCreditRoles.set("botspammador_", "apoiador");
 
-  assert.match(overlay.getChatCreditBadgeHtml("SobreLibras"), /class="credit-badge" src="data:image\/svg\+xml,[^"]+" alt="Dev"/i);
-  assert.match(overlay.getChatCreditBadgeHtml("botspammador_"), /class="credit-badge" src="data:image\/svg\+xml,/);
+  assert.match(overlay.getChatCreditBadgeHtml("SobreLibras"), /class="credit-badge" src="data:image\/png;base64,[^"]+" alt="Dev"/i);
+  assert.match(overlay.getChatCreditBadgeHtml("botspammador_"), /class="credit-badge" src="data:image\/png;base64,/);
   assert.equal(overlay.getChatCreditBadgeHtml("outra_pessoa"), "");
 });
 
