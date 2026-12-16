@@ -3,3 +3,6 @@
 # Para adicionar alguém, escreva o nome em uma linha nova e salve.
 # O chat pode levar 1 ou 2 minutos para usar a lista nova (tempo do GitHub Pages publicar).
 botspammador_
+fossabot
+224ml
+thiagobomdecama
