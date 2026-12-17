@@ -48,6 +48,10 @@ Para dar o emblema de apoiador a alguém, abra o `apoiadores.txt`, escreva o nom
 
 Se você usava a URL antiga com `chat.html`, gere de novo no editor ou troque `chat.html` por `index.html` na URL.
 
+## Animação das mensagens
+
+No editor, **Animação das mensagens novas**: Dramático (padrão), Simples, Arrastar ou Desligado (`&animation=drama|simple|drag|off`). Funciona com ou sem sombra no texto. Os movimentos e as durações estão no começo do CSS do chat (`@keyframes aniSimples`, `aniDrama`, `aniArrastar` e as classes `.anim-*`).
+
 ## Chat da Kick (junto com a Twitch)
 
 Dá para mostrar a Twitch, a Kick ou as duas na mesma lista. Quando as duas estão ligadas, cada mensagem mostra de onde veio. A opção **Diferenciar Twitch e Kick** do editor escolhe entre bolinha colorida (roxa = Twitch, verde = Kick), logo da plataforma ou desligada (`&platformMark=color|logo|off`).

@@ -131,7 +131,8 @@
   <!-- Estilo do OVERLAY (ligado só no modo overlay) -->
   <style id="css-overlay" media="not all">
 
-@keyframes aniFade {
+/* Animações das mensagens novas (escolhidas no editor: animation=off|simple|drama|drag) */
+@keyframes aniSimples {
   0%{
     opacity: 0;
   }
@@ -140,23 +141,33 @@
   }
 }
 
-@keyframes aniUpChat {
+@keyframes aniDrama {
   0% {
-    transform: translatey(10px);
+    opacity: 0;
+    transform: translatey(15%);
+  }
+  67% {
+    opacity: 0.67;
+    transform: translatey(10%);
   }
   100% {
-    transform: translatey(0px);
-  }
-}  
-    
-@keyframes aniLibras {
-  0% {
-    transform: translateX(10px);
-  }
-  100% {
-    transform: translateX(0px);
+    opacity: 1;
+    transform: translatey(0%);
   }
 }
+
+@keyframes aniArrastar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.anim-simple { animation: aniSimples .2s ease-out forwards; }
+.anim-drama  { animation: aniDrama .3s ease-out forwards; }
+.anim-drag   { animation: aniArrastar .3s ease-out forwards; }
 
 body {
     margin: 0;
@@ -181,7 +192,6 @@ body {
 }
 
 .message {
-    animation: aniUpChat .1s ease-out forwards;
     line-height: 1.5;
     margin: 2px 0;
 }
@@ -306,7 +316,6 @@ body {
 }
 
 .message.text-shadow-enabled {
-    animation: aniFade .2s ease-out forwards;
     text-shadow:
         -2px -2px 0 #000,
         2px -2px 0 #000,
@@ -521,6 +530,14 @@ body {
         </label>
       </div>
       <label><input id="enable-text-shadow" type="checkbox">Sombra no texto</label>
+      <label>Animação das mensagens novas
+        <select id="chat-animation">
+          <option value="drama">Dramático</option>
+          <option value="simple">Simples</option>
+          <option value="drag">Arrastar</option>
+          <option value="off">Desligado</option>
+        </select>
+      </label>
       <label>Diferenciar Twitch e Kick (quando as duas estão ligadas)
         <select id="platform-mark">
           <option value="color">Pela cor (bolinha)</option>
@@ -720,6 +737,8 @@ if (urlParam("textShadow") !== null) URL_CONFIG.ENABLE_TEXT_SHADOW = urlBoolean(
 if (urlParam("hideBadges") !== null) URL_CONFIG.HIDE_BADGES = urlBoolean(["hideBadges"], false);
 if (urlParam("hideSubBadges") !== null) URL_CONFIG.HIDE_SUB_BADGES = urlBoolean(["hideSubBadges"], false);
 if (urlParam("hideGlobalBadge") !== null) URL_CONFIG.HIDE_GLOBAL_BADGE = urlBoolean(["hideGlobalBadge"], false);
+const animationFromUrl = urlParam("animation");
+if (animationFromUrl !== null) URL_CONFIG.ANIMATION = animationFromUrl.toLowerCase();
 const platformMarkFromUrl = urlParam("platformMark");
 if (platformMarkFromUrl !== null) URL_CONFIG.PLATFORM_MARK = platformMarkFromUrl.toLowerCase();
 if (urlParam("hidePlatform") !== null) URL_CONFIG.HIDE_PLATFORM = urlBoolean(["hidePlatform"], false);
@@ -749,6 +768,7 @@ const KICK_PUSHER_FALLBACK = { key: "34bf7a0ff419a2a775b9", cluster: "us2" };
 const PLATFORM_MARK        = OVERLAY_CONFIG.HIDE_PLATFORM === true
   ? "off"
   : (["off", "color", "logo"].includes(OVERLAY_CONFIG.PLATFORM_MARK) ? OVERLAY_CONFIG.PLATFORM_MARK : "color");
+const ANIMATION            = ["off", "simple", "drama", "drag"].includes(OVERLAY_CONFIG.ANIMATION) ? OVERLAY_CONFIG.ANIMATION : "drama";
 const SHOW_SOURCE_MARK     = !!TWITCH_CHANNEL && !!KICK_CHANNEL && PLATFORM_MARK !== "off";
 
 const SEVENTV_USER_ID      = OVERLAY_CONFIG.SEVENTV_USER_ID || "";
@@ -1855,6 +1875,7 @@ function addMessage(user, text, platform, twitchEmotes = null, nameColor = "#fff
   const el = document.createElement("div");
   el.className = "message";
   if (ENABLE_TEXT_SHADOW) el.classList.add("text-shadow-enabled");
+  if (ANIMATION !== "off") el.classList.add(`anim-${ANIMATION}`);
   if (presentation.action) el.classList.add("message-action");
   if (presentation.bits) el.classList.add("message-bits");
   if (presentation.firstMessage) el.classList.add("message-first");
@@ -2329,6 +2350,7 @@ async function connectKick() {
     ["chat-font-size", "fontSize", "20", 12, 48],
     ["chat-font-weight", "fontWeight", "800"],
     ["platform-mark", "platformMark", "color"],
+    ["chat-animation", "animation", "drama"],
     ["twitch-message-color", "twitchColor", "#ffffff"],
     ["max-messages", "maxMessages", "20", 1, 200]
   ];
