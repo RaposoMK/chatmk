@@ -357,18 +357,6 @@ body {
 }
 .source-dot.source-twitch { background: #9146ff; }
 .source-dot.source-kick { background: #53fc18; }
-.kick-tag {
-    display: inline-block;
-    font-size: 0.6em;
-    font-weight: 700;
-    line-height: 1.5;
-    padding: 0 0.4em;
-    margin-right: 3px;
-    border-radius: 3px;
-    background: rgba(255,255,255,0.22);
-    color: #fff;
-    vertical-align: middle;
-}
 
 .platform-icon {
     height: 0.9em;
@@ -2064,7 +2052,17 @@ function connectTwitch() {
 // ===== Kick =====
 // Lê o chat público da Kick pelo mesmo WebSocket (Pusher) que o site kick.com usa. Não precisa de login.
 // É uma via NÃO oficial: se a Kick mudar algo, esta parte pode parar de funcionar.
-const KICK_TAGS = { broadcaster: "STREAMER", subscriber: "SUB", founder: "FUNDADOR", og: "OG", verified: "✓", sub_gifter: "PRESENTEADOR" };
+// Emblemas da Kick: a Kick só informa o tipo, então as imagens vêm daqui (emblemas públicos da CDN da Twitch).
+const KICK_BADGE_IMAGES = {
+  broadcaster: ["Streamer", "https://static-cdn.jtvnw.net/badges/v1/5527c58c-fb7d-422d-b71b-f309dcb85cc1/3"],
+  moderator: ["Moderador", "https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/3"],
+  vip: ["VIP", "https://static-cdn.jtvnw.net/badges/v1/b817aba4-fad8-49e2-b88a-7cc744dfa6ec/3"],
+  subscriber: ["Inscrito", "https://static-cdn.jtvnw.net/badges/v1/5d9f2208-5dd8-11e7-8513-2ff4adfae661/3"],
+  founder: ["Fundador", "https://static-cdn.jtvnw.net/badges/v1/511b78a9-ab37-472f-9569-457753bbe7d3/3"],
+  og: ["OG", "https://static-cdn.jtvnw.net/badges/v1/09d93036-e7ce-431c-9a9e-7044297133f2/1"],
+  verified: ["Verificado", "https://static-cdn.jtvnw.net/badges/v1/d12a2e27-16f6-41d0-ab77-b780518f00a3/3"],
+  sub_gifter: ["Presenteador de assinaturas", "https://static-cdn.jtvnw.net/badges/v1/f1d8486f-eb2e-4553-b44f-4d614617afc1/3"]
+};
 
 function kickEmoteUrl(id) {
   return `https://files.kick.com/emotes/${String(id).replace(/\D/g, "")}/fullsize`;
@@ -2088,11 +2086,8 @@ function renderKickText(text) {
 
 function buildKickBadgesHtml(badges) {
   return (Array.isArray(badges) ? badges : []).map(badge => {
-    const type = String(badge && badge.type || "");
-    if (type === "moderator") return twitchBadgeImage(BUILT_IN_IMAGES.moderator, "Moderator");
-    if (type === "vip") return twitchBadgeImage(BUILT_IN_IMAGES.vip, "VIP");
-    if (KICK_TAGS[type]) return `<span class="kick-tag" title="${escapeHtml(String(badge.text || type))}">${KICK_TAGS[type]}</span>`;
-    return "";
+    const known = KICK_BADGE_IMAGES[String(badge && badge.type || "")];
+    return known ? twitchBadgeImage(known[1], known[0]) : "";
   }).join("");
 }
 

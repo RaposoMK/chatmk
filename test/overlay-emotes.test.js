@@ -279,10 +279,13 @@ test("Kick: emotes [emote:ID:nome] viram imagens e o texto é escapado", () => {
   assert.ok(!html.includes("<b>"), "HTML da mensagem precisa ser escapado");
   assert.equal(overlay.kickPlainText("a [emote:1:pog] b"), "a pog b");
 
-  const badges = overlay.buildKickBadgesHtml([{ type: "moderator" }, { type: "vip" }, { type: "subscriber", text: "Sub" }, { type: "desconhecido" }]);
-  assert.match(badges, /title="Moderator"/);
+  const badges = overlay.buildKickBadgesHtml([{ type: "moderator" }, { type: "vip" }, { type: "subscriber", text: "Sub" }, { type: "sub_gifter" }, { type: "desconhecido" }]);
+  assert.match(badges, /title="Moderador"/);
   assert.match(badges, /title="VIP"/);
-  assert.match(badges, /kick-tag/);
+  assert.match(badges, /title="Inscrito"/);
+  assert.match(badges, /title="Presenteador de assinaturas"/);
+  assert.equal((badges.match(/<img/g) || []).length, 4, "tipo desconhecido não gera emblema");
+  assert.match(badges, /static-cdn\.jtvnw\.net\/badges\/v1\/f1d8486f-eb2e-4553-b44f-4d614617afc1\/3/);
   assert.equal(overlay.buildKickBadgesHtml(null), "");
 });
 

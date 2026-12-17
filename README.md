@@ -60,7 +60,7 @@ Dá para mostrar a Twitch, a Kick ou as duas na mesma lista. Quando as duas est�
 2. O ID da sala é um número que a Kick usa no lugar do nome. O botão **Buscar o ID sozinho** tenta descobri-lo; a Kick costuma bloquear essa busca. Se bloquear, abra o link ao lado do botão, procure `"chatroom":{"id":` e cole o número no campo. O ID não muda de uma live para outra.
 3. Na URL, isso vira `kick=canal&kickChatroom=ID`.
 
-O que aparece: mensagens (com resposta `@usuario`), emotes da Kick, emblemas de moderador/VIP e etiquetas de streamer/sub/fundador/OG, novas assinaturas, presentes de assinatura, e mensagens removidas quando a Kick apaga ou bane. Os emotes 7TV, BetterTTV e FrankerFaceZ já carregados também funcionam no texto da Kick.
+O que aparece: mensagens (com resposta `@usuario`), emotes da Kick, emblemas de streamer, moderador, VIP, inscrito, fundador, OG, verificado e presenteador (imagens da CDN da Twitch), novas assinaturas, presentes de assinatura, e mensagens removidas quando a Kick apaga ou bane. Os emotes 7TV, BetterTTV e FrankerFaceZ já carregados também funcionam no texto da Kick.
 
 Limites: não existem Bits na Kick; Kicks (presentes), seguidores e resgates da Kick não aparecem (a Kick só entrega isso pela API oficial, que exige servidor). A leitura usa o WebSocket público que o próprio site kick.com usa, que **não é uma API oficial**: se a Kick mudar algo, esta parte pode parar. Se a chave do WebSocket mudar de novo, o chat tenta pedir a atual à Kick; se ainda assim falhar, dá para testar uma com `&kickKey=CHAVE` na URL.
 
