@@ -294,7 +294,7 @@ test("Kick: conecta no Pusher, entra nos canais da sala e responde ao ping", asy
   await new Promise(resolve => setTimeout(resolve, 20));
   const socket = overlay.sockets.find(item => item.url.includes("pusher.com"));
   assert.ok(socket, "o chat da Kick deveria abrir o WebSocket do Pusher");
-  assert.match(socket.url, /^wss:\/\/ws-us2\.pusher\.com\/app\/32cbd69e4b950bf97679\?protocol=7/);
+  assert.match(socket.url, /^wss:\/\/ws-us2\.pusher\.com\/app\/34bf7a0ff419a2a775b9\?protocol=7/);
   assert.ok(!overlay.sockets.some(item => item.url.includes("irc-ws")), "sem canal da Twitch não conecta na Twitch");
 
   socket.onmessage({ data: JSON.stringify({ event: "pusher:connection_established", data: "{}" }) });
