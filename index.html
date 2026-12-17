@@ -521,6 +521,13 @@ body {
         </label>
       </div>
       <label><input id="enable-text-shadow" type="checkbox">Sombra no texto</label>
+      <label>Diferenciar Twitch e Kick (quando as duas estão ligadas)
+        <select id="platform-mark">
+          <option value="color">Pela cor (bolinha)</option>
+          <option value="logo">Pela logo da plataforma</option>
+          <option value="off">Desligada</option>
+        </select>
+      </label>
       <label>Quantidade de mensagens na tela (1 a 200)
         <input id="max-messages" type="number" min="1" max="200" step="1" value="20">
       </label>
@@ -609,6 +616,8 @@ body {
 // ===== Imagens embutidas (emblemas) =====
 // Para usar outras imagens, troque os endereços "data:..." abaixo por um link de imagem.
 const BUILT_IN_IMAGES = {
+  twitchLogo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABCElEQVR42u2XMQ6CMBSG/0e4mAtewxMoPYF4AgMurkR2V4XFuLFxBI7gzEAdTBQQodCWDvJvENLvK6/vEQgdOTh8WwIeNGQTEwGAZQJejS0KX1/VAINl/doytfNWganhNQET8JrAWHiw/K5r1/3OEpjILDALGBewZRf4NaJFR/d/leB+NCiQRkB2fk/d3aQCaQSkpw+cxeQpO4SD4Bw+S8ibrASNnYcsIXd0Gza/bNU2q4LaUgIhi2mlpQv64AAyFHC1tKEIvCywYDd6KBcQgOd9cDmBPrjVD9fVBS/4hXKRh0l0Vd/hXBam+g1ksnCZSZiJHDAtAl1DRXsJSg5fJXxQ9g7X8tf0BIAje3xO4xkuAAAAAElFTkSuQmCC",
+  kickLogo: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACqUlEQVR42sWXPW/WZRTGf9d9n38NUYlLAUPixmL0A5iYYDSNYZSG+AX8DsQJnBxg5VM0lBVtmtjEVQYmFhhcaHExoIO9Xy6H56k8lpI+L33as93JP+dc/+s6rwK4vn9pe2XQl/vVTSJz2IwVyI2XPfvKA+29wAjhyc+ul0uPI/Rpre4S6Q03pg2hXFrf2Yy9L26ZFCxgt0z6hYlAFc3qYyEAP4gO9NcMUE8PgPB6ufDVELFWqmvHCXzZBjE9Ewsx4JTW3iHdJDpCFDq9ATotAObvfXottdexrzxL8IUBaJSAMX7M5SumjCR3sHkvVf26Xi5WSx18ofQOHFG6J86AQSLlrCsHOWaYWnObJqhjT21uCWp1n5BA02o+hLJQHhCF+sHcAI7qcMcw55RQLf0nxLMeWnHXE4Db4IWScErlekrKJH7c0O7OoZ9ZIgBjj9PEIFWfv2riHOT3oW6IBsxI5yxSBYpQyqFhQMlYO6JOBl+4D7wt28cTb6tZdwSphInIvwFsTMyOpQAQWAhZv28Oz7eOmiGTz8QZWywh62WM5Y++KR+uCVIE+JUfbZzf/ePwInPiDEjk2kzKWhuCn3PwcEAP67n+GcCNQzGXJoErrtW9VZeCu5CvmngFccOvZ8fy+oCQQDYWpB56uSMq/H9rWnonFKTeTW7+fr1c/DaHVkrjyYPYvWujmKPOZxtGQt0QQ/paiAFRqY+Au7eZA0CE0kS3HY3jKaxUN+HqUAb9ObsEAnd6q34K/m8hSdKq+7i4jqkOj4ovg/NsVWCsBBJ/9fDn94e9jzdj9xPQvSElgHYmjcijvj7K7IO/O9WlVLy7QgoHIaDQcTtFBtT71j+pc3CYCH+Xs1Z7Oz4nFgdgdF8vtoHtieP0mqRVY097HZ30cRpnfZx6Vh//AkP0OacY7BmSAAAAAElFTkSuQmCC",
   leadModerator: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAACXBIWXMAAAsTAAALEwEAmpwYAAAE9GlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgOS4xLWMwMDMgNzkuOTY5MGE4N2ZjLCAyMDI1LzAzLzA2LTIwOjUwOjE2ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjYuOSAoTWFjaW50b3NoKSIgeG1wOkNyZWF0ZURhdGU9IjIwMjUtMTItMTFUMTY6MDM6MzEtMDg6MDAiIHhtcDpNb2RpZnlEYXRlPSIyMDI1LTEyLTExVDE2OjEzOjM3LTA4OjAwIiB4bXA6TWV0YWRhdGFEYXRlPSIyMDI1LTEyLTExVDE2OjEzOjM3LTA4OjAwIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpkYjk4ODc2MC0xMGUyLTQzZDQtOTgwYS0xZDMxMTg0YjdhYWIiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6ZGI5ODg3NjAtMTBlMi00M2Q0LTk4MGEtMWQzMTE4NGI3YWFiIiB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6ZGI5ODg3NjAtMTBlMi00M2Q0LTk4MGEtMWQzMTE4NGI3YWFiIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDpkYjk4ODc2MC0xMGUyLTQzZDQtOTgwYS0xZDMxMTg0YjdhYWIiIHN0RXZ0OndoZW49IjIwMjUtMTItMTFUMTY6MDM6MzEtMDg6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyNi45IChNYWNpbnRvc2gpIi8+IDwvcmRmOlNlcT4gPC94bXBNTTpIaXN0b3J5PiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PswkAzMAAAKBSURBVDiNfZTNS1RRGMZ/55zrxziO2QxZiyIrTSRbhB/hJNRgQRlRJgXta1PLoFpHELYJKqzsH8hIaRNOEIqUgqWuSidLohaVmjo6jqbec0+LO6bTjPNuLue88LvP876cR9CR14D5cw9EEWAAEIDW7slSq7fpSgC/EeqqoF3NA96kluPAsgEJOIBHud8NyyxJwJMCmTZc23+DvmN9ZGXnwIJ2exsLsyQQ/x9yruI8zRW3qfXX0h3qcpvaAVvDSlroglxTZ2DKcHZfE89q2/5dH/IH8Rb4YMK1mpWTC8upMLkKEUuGiwcu0R58nvK7K8WX2RkoZuDoALOnptm9qQQWdbI52tUcWvvkkuRT0yglnj2ZhgFAWbic0amIuwS3Yq4ipXCUQzAcZGhmKCNkz6tSRscikEOSvbUZeRST8QkqX1dS01lD8+idtKD6LfWUbC8BjWtPrrcGPvckQNvwHaxduaw0Lm6orHuim9NvzhBbnoMcFZNJXWFgHjw7vLw90pPRYqgoRP+JfpSjQDvrrEkgqinIL2SwYZCDm2uIO3HqXtZxM3IrLawl0oIjHZAiAUpA8r0+3je8o9xbRtyJUxWupnekl0ffWlMgjX1NPBi8j8kWIAQSAcQ1Wwu2MXRyiL15pUT1LFWdNUR+jkCxYCo6yXBsJAny4mMH+AVIkRj2U+YUlm+86RcBK0DUjlIVrmZs/Av4lbvieU2Br5Duw120fn3C44GHCYhcTYaYoE3YSlpq+PgHPNJDqKeesR+fIbDuxUvcVVuADWRLV8lavNiCDrWI7eQiDUJYmAUb8jeIDVuDAmRKRtkWmAtY8i4rOmCMbfBmyB4r8STWIAKYQZjrfwFNDe0E6WbACgAAAABJRU5ErkJggg==",
   moderator: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAE5SURBVHgBpZQ/TgJBGMXfuNho4STGQhu3sLExMdRG0QPgDYweQFkPoOABzOoBhNhDgj0x0dpCGwtNGBpb1wIbimG+CQwssDOb5SWT+bPf/PZ7b5NlaHgnkAgBcGSTAEOZoe611cbHfIpyaSEXW+cId26nzlmDEOALaSD+0ibK21fWGieIL3I877X0PBfoWnXiL/uuMjuIcimpkUaJIFcuUS9C8HFp9rnJDpo/TVX0Z81F/HdQeDnU80h1T9IovQeS1O4KWRU1maTw607yp1U5vDccTC8GVqiLpGDJSuXzBuH3/cznBmSDzbYSl/Pz1zqP2G3lrZAYaLwbuiS6Qp8frO2r0FfgkgFV8w8GQjYKr0caRi84Xi86QbGwCXb6dmZsaMhGMTHgSdAvsv+LBpKCrAW0QGbJCPAqfZUtm2qML5G2AAAAAElFTkSuQmCC",
   vip: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAADbSURBVHgBrZPNCoJAFIXPDAq5SVu1S8EWvUDP0xO0iLYJResg6GmkXqRFpC8QI23Nm0oEajnjzwfD/J177p1hhoW6vyBiRzCy0I6AAVsW6P49nTjohuA9mGRYHD2hlReGywlGh1lt0GN9xfMUFtYKFWn2AKY3hQzLc3PtTyNuaRif53kvI9deitqvkZllcQyootkGzI1bNSIRoylJFFeNxP6GKG2qlPW8blPVpGKkYvZvnzcR1yXhqpllldY+GvEJpLTJ7i77/YQeSI/GBLoTcMJrlQ3QFmKCkOze0FVcnXDbxtkAAAAASUVORK5CYII=",
@@ -711,6 +720,8 @@ if (urlParam("textShadow") !== null) URL_CONFIG.ENABLE_TEXT_SHADOW = urlBoolean(
 if (urlParam("hideBadges") !== null) URL_CONFIG.HIDE_BADGES = urlBoolean(["hideBadges"], false);
 if (urlParam("hideSubBadges") !== null) URL_CONFIG.HIDE_SUB_BADGES = urlBoolean(["hideSubBadges"], false);
 if (urlParam("hideGlobalBadge") !== null) URL_CONFIG.HIDE_GLOBAL_BADGE = urlBoolean(["hideGlobalBadge"], false);
+const platformMarkFromUrl = urlParam("platformMark");
+if (platformMarkFromUrl !== null) URL_CONFIG.PLATFORM_MARK = platformMarkFromUrl.toLowerCase();
 if (urlParam("hidePlatform") !== null) URL_CONFIG.HIDE_PLATFORM = urlBoolean(["hidePlatform"], false);
 if (urlParam("blockLinks") !== null) URL_CONFIG.BLOCK_LINKS = urlBoolean(["blockLinks"], false);
 
@@ -734,7 +745,11 @@ const KICK_CHANNEL         = OVERLAY_CONFIG.KICK_CHANNEL || "";
 const KICK_CHATROOM_ID     = OVERLAY_CONFIG.KICK_CHATROOM_ID || "";
 // A Kick trocou a chave do chat em outubro/2026 (a antiga 32cbd69e4b950bf97679 foi recusada).
 const KICK_PUSHER_FALLBACK = { key: "34bf7a0ff419a2a775b9", cluster: "us2" };
-const SHOW_SOURCE_DOT      = !!TWITCH_CHANNEL && !!KICK_CHANNEL && OVERLAY_CONFIG.HIDE_PLATFORM !== true;
+// Como diferenciar Twitch e Kick quando as duas estão ligadas: "off", "color" (bolinha colorida) ou "logo".
+const PLATFORM_MARK        = OVERLAY_CONFIG.HIDE_PLATFORM === true
+  ? "off"
+  : (["off", "color", "logo"].includes(OVERLAY_CONFIG.PLATFORM_MARK) ? OVERLAY_CONFIG.PLATFORM_MARK : "color");
+const SHOW_SOURCE_MARK     = !!TWITCH_CHANNEL && !!KICK_CHANNEL && PLATFORM_MARK !== "off";
 
 const SEVENTV_USER_ID      = OVERLAY_CONFIG.SEVENTV_USER_ID || "";
 const BTTV_TWITCH_USER_ID  = OVERLAY_CONFIG.BTTV_TWITCH_USER_ID || "";
@@ -1856,17 +1871,21 @@ function addMessage(user, text, platform, twitchEmotes = null, nameColor = "#fff
       ? renderKickText(presentation.kickText)
       : renderTextWithTwitch(text, twitchEmotes));
 
-  const messageColor = TWITCH_MESSAGE_COLOR;
   const safeNameColor = configuredColor(nameColor, "#ffffff");
+  // Mensagens /me ficam na cor do usuário; as demais usam a cor de texto escolhida.
+  const messageColor = presentation.action ? safeNameColor : TWITCH_MESSAGE_COLOR;
   const eventLabel = presentation.announcement
     ? '<span class="message-event-label announcement-label">ANÚNCIO</span>'
     : presentation.redemption
       ? '<span class="message-event-label redemption-label">RESGATE</span>'
       : "";
   const creditBadgeHtml = platform === "Kick" ? "" : getChatCreditBadgeHtml(user);
-  const sourceDotHtml = SHOW_SOURCE_DOT
-    ? `<span class="source-dot source-${platform === "Kick" ? "kick" : "twitch"}" title="${platform === "Kick" ? "Kick" : "Twitch"}"></span>`
-    : "";
+  const platformKey = platform === "Kick" ? "kick" : "twitch";
+  const platformLabel = platform === "Kick" ? "Kick" : "Twitch";
+  const sourceDotHtml = !SHOW_SOURCE_MARK ? ""
+    : PLATFORM_MARK === "logo"
+      ? `<img class="platform-icon" src="${BUILT_IN_IMAGES[platformKey + "Logo"]}" alt="${platformLabel}" title="${platformLabel}">`
+      : `<span class="source-dot source-${platformKey}" title="${platformLabel}"></span>`;
   const usernameHtml = presentation.action
     ? `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}</span>`
     : `<span class="username" style="color:${safeNameColor}">${escapeHtml(user)}:</span>`;
@@ -2007,7 +2026,7 @@ function connectTwitch() {
 
         const badgesHtml = buildTwitchBadgesHtml(tags);
 
-        addMessage(user, text, "Twitch", twitchEmotes, tags["color"] || "rgb(151, 151, 151)", badgesHtml, msgId, presentation);
+        addMessage(user, text, "Twitch", twitchEmotes, tags["color"] || "#676767", badgesHtml, msgId, presentation);
       }
     }
   };
@@ -2084,7 +2103,7 @@ function handleKickEvent(eventName, data) {
     const action = /^\/me\s/i.test(String(content));
     const text = action ? String(content).replace(/^\/me\s+/i, "") : String(content);
     if (action && !ENABLE_ME) return;
-    addMessage(user, kickPlainText(text), "Kick", null, identity.color || "rgb(151, 151, 151)",
+    addMessage(user, kickPlainText(text), "Kick", null, identity.color || "#676767",
       buildKickBadgesHtml(identity.badges), data.id || null,
       { action, messagePrefix: prefix, kickText: text });
     return;
@@ -2309,6 +2328,7 @@ async function connectKick() {
     ["chat-font-family", "fontFamily", "system"],
     ["chat-font-size", "fontSize", "20", 12, 48],
     ["chat-font-weight", "fontWeight", "800"],
+    ["platform-mark", "platformMark", "color"],
     ["twitch-message-color", "twitchColor", "#ffffff"],
     ["max-messages", "maxMessages", "20", 1, 200]
   ];

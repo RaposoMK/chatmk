@@ -50,7 +50,7 @@ Se você usava a URL antiga com `chat.html`, gere de novo no editor ou troque `c
 
 ## Chat da Kick (junto com a Twitch)
 
-Dá para mostrar a Twitch, a Kick ou as duas na mesma lista. Quando as duas estão ligadas, cada mensagem ganha uma bolinha de origem (roxa = Twitch, verde = Kick); dá para esconder com `&hidePlatform=true`.
+Dá para mostrar a Twitch, a Kick ou as duas na mesma lista. Quando as duas estão ligadas, cada mensagem mostra de onde veio. A opção **Diferenciar Twitch e Kick** do editor escolhe entre bolinha colorida (roxa = Twitch, verde = Kick), logo da plataforma ou desligada (`&platformMark=color|logo|off`).
 
 1. No editor, preencha **Nome do canal na Kick** e o **ID da sala da Kick**.
 2. O ID da sala é um número que a Kick usa no lugar do nome. O botão **Buscar o ID sozinho** tenta descobri-lo; a Kick costuma bloquear essa busca. Se bloquear, abra o link ao lado do botão, procure `"chatroom":{"id":` e cole o número no campo. O ID não muda de uma live para outra.
