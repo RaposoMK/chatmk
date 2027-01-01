@@ -480,6 +480,7 @@ body {
       <label><input id="enable-7tv" type="checkbox" checked>7TV <span class="hint">(emotes, emblemas e paints)</span></label>
       <label><input id="enable-bttv" type="checkbox" checked>BetterTTV <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-ffz" type="checkbox" checked>FrankerFaceZ <span class="hint">(emotes e emblemas)</span></label>
+      <label><input id="enable-chatterino" type="checkbox" checked>Chatterino <span class="hint">(emblemas)</span></label>
 
       <h2>Emblemas</h2>
       <label><input id="hide-badges" type="checkbox">Ocultar todos os emblemas</label>
@@ -714,6 +715,7 @@ if (twitchColor !== null) URL_CONFIG.TWITCH_MESSAGE_COLOR = twitchColor;
 
 if (urlParamPresent("7tv", "seventv", "steventv")) URL_CONFIG.ENABLE_7TV = urlBoolean(["7tv", "seventv", "steventv"], true);
 if (urlParamPresent("bttv", "betterttv", "bettertv")) URL_CONFIG.ENABLE_BTTV = urlBoolean(["bttv", "betterttv", "bettertv"], true);
+if (urlParamPresent("chatterino")) URL_CONFIG.ENABLE_CHATTERINO = urlBoolean(["chatterino"], true);
 if (urlParamPresent("ffz", "frankerfacez")) URL_CONFIG.ENABLE_FFZ = urlBoolean(["ffz", "frankerfacez"], true);
 if (urlParam("enableMe") !== null) URL_CONFIG.ENABLE_ME = urlBoolean(["enableMe"], true);
 if (urlParam("enableAnnouncements") !== null) URL_CONFIG.ENABLE_ANNOUNCEMENTS = urlBoolean(["enableAnnouncements"], true);
@@ -765,6 +767,7 @@ const FFZ_CHANNEL          = OVERLAY_CONFIG.FFZ_CHANNEL || TWITCH_CHANNEL;
 const ENABLE_7TV           = OVERLAY_CONFIG.ENABLE_7TV !== false;
 const ENABLE_BTTV          = OVERLAY_CONFIG.ENABLE_BTTV !== false;
 const ENABLE_FFZ           = OVERLAY_CONFIG.ENABLE_FFZ !== false;
+const ENABLE_CHATTERINO    = OVERLAY_CONFIG.ENABLE_CHATTERINO !== false;
 const ENABLE_ME            = OVERLAY_CONFIG.ENABLE_ME !== false;
 const ENABLE_ANNOUNCEMENTS = OVERLAY_CONFIG.ENABLE_ANNOUNCEMENTS !== false;
 const ENABLE_BITS          = OVERLAY_CONFIG.ENABLE_BITS !== false;
@@ -891,6 +894,7 @@ const COSMETICS_CACHE_LIMIT = 500;
 const sevenTvUserCosmetics = new Map();   // id da Twitch -> Promise<{ badge, paint } | null>
 const sevenTvCosmeticItems = new Map();   // id do cosmético -> Promise<item | null>
 const bttvBadgesByUser = new Map();       // id da Twitch -> { url, title }
+const chatterinoBadgesByUser = new Map();  // id da Twitch -> [{ url, title }]
 const ffzBadgesByUser = new Map();        // id da Twitch -> [{ url, title, color }]
 let thirdPartyBadgesPromise = null;
 
@@ -1056,6 +1060,21 @@ function indexFfzBadges(data) {
   }
 }
 
+// Chatterino: { badges: [{ tooltip, image1, image2, image3, users: [idsDaTwitch] }] }
+function indexChatterinoBadges(data) {
+  for (const badge of Array.isArray(data?.badges) ? data.badges : []) {
+    const url = badge.image3 || badge.image2 || badge.image1;
+    if (!isHttpsUrl(url) || !Array.isArray(badge.users)) continue;
+    const entry = { url, title: badge.tooltip || "Chatterino" };
+    for (const userId of badge.users) {
+      const key = String(userId);
+      const list = chatterinoBadgesByUser.get(key) || [];
+      list.push(entry);
+      chatterinoBadgesByUser.set(key, list);
+    }
+  }
+}
+
 function loadThirdPartyBadges() {
   if (!thirdPartyBadgesPromise) {
     const tasks = [];
@@ -1066,6 +1085,10 @@ function loadThirdPartyBadges() {
     if (ENABLE_FFZ) {
       tasks.push(fetch("https://api.frankerfacez.com/v1/badges/ids")
         .then(response => response.json()).then(indexFfzBadges).catch(() => {}));
+    }
+    if (ENABLE_CHATTERINO) {
+      tasks.push(fetch("https://api.chatterino.com/badges")
+        .then(response => response.json()).then(indexChatterinoBadges).catch(() => {}));
     }
     thirdPartyBadgesPromise = Promise.all(tasks);
   }
@@ -1081,11 +1104,11 @@ function cosmeticBadgeHtml(badge) {
 function decorateMessageCosmetics(element, twitchUserId) {
   const userId = String(twitchUserId || "").trim();
   if (!userId || typeof fetch !== "function") return;
-  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ) return;
+  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO) return;
 
   Promise.all([
     ENABLE_7TV ? getSevenTvUserCosmetics(userId) : null,
-    ENABLE_BTTV || ENABLE_FFZ ? loadThirdPartyBadges() : null
+    ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO ? loadThirdPartyBadges() : null
   ]).then(([sevenTv]) => {
     if (!element.isConnected) return;
 
@@ -1094,6 +1117,7 @@ function decorateMessageCosmetics(element, twitchUserId) {
       if (sevenTv?.badge) badges.push(sevenTv.badge);
       if (ENABLE_BTTV && bttvBadgesByUser.has(userId)) badges.push(bttvBadgesByUser.get(userId));
       if (ENABLE_FFZ) badges.push(...(ffzBadgesByUser.get(userId) || []));
+      if (ENABLE_CHATTERINO) badges.push(...(chatterinoBadgesByUser.get(userId) || []));
       const group = element.querySelector(".badge-group");
       if (group && badges.length) group.insertAdjacentHTML("beforeend", badges.map(cosmeticBadgeHtml).join(""));
     }
@@ -2331,6 +2355,7 @@ async function connectKick() {
     ["enable-7tv", "7tv", true],
     ["enable-bttv", "bttv", true],
     ["enable-ffz", "ffz", true],
+    ["enable-chatterino", "chatterino", true],
     ["hide-badges", "hideBadges", false],
     ["hide-sub-badges", "hideSubBadges", false],
     ["hide-global-badge", "hideGlobalBadge", false],

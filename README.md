@@ -17,6 +17,10 @@ O mesmo arquivo faz as duas coisas: sem parâmetros ele abre o editor; com `?twi
 
 Com **Usar 7TV**, **Usar BetterTTV** e **Usar FrankerFaceZ** ligados no editor, o chat também mostra os emblemas desses serviços ao lado dos emblemas da Twitch (e do emblema de dev/apoiador), e aplica o **paint** do 7TV (cor ou degradê do nome) em quem tiver um. Os dados são buscados em segundo plano, uma vez por usuário. Se algum serviço estiver fora do ar, a mensagem aparece normalmente, só sem o item. **Ocultar emblemas** também esconde esses emblemas.
 
+#### Emblemas do Chatterino
+
+A opção **Chatterino** do editor (`&chatterino=false` para desligar) mostra os emblemas públicos do Chatterino (`api.chatterino.com/badges`) junto dos outros. Outros serviços de emblemas (Chatty, DankChat, Chatsen, FFZ:AP, Homies etc.) ainda não foram adicionados.
+
 ### Ver o chat no navegador
 
 No OBS o fundo é transparente. Numa aba comum o fundo fica branco e o texto do chat também, então ele some. Use o botão **Abrir prévia** do editor ou acrescente `&preview=1` na URL para ver com fundo escuro.
