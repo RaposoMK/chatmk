@@ -481,6 +481,7 @@ body {
       <label><input id="enable-bttv" type="checkbox" checked>BetterTTV <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-ffz" type="checkbox" checked>FrankerFaceZ <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-chatterino" type="checkbox" checked>Chatterino <span class="hint">(emblemas)</span></label>
+      <label><input id="enable-chatlee" type="checkbox" checked>Chatlee <span class="hint">(emblemas)</span></label>
       <label><input id="enable-dankchat" type="checkbox" checked>DankChat <span class="hint">(emblemas)</span></label>
       <label><input id="enable-jilchat" type="checkbox" checked>JilChat <span class="hint">(emblemas)</span></label>
       <label><input id="enable-moddex" type="checkbox" checked>Moddex <span class="hint">(emblemas)</span></label>
@@ -719,6 +720,7 @@ if (twitchColor !== null) URL_CONFIG.TWITCH_MESSAGE_COLOR = twitchColor;
 
 if (urlParamPresent("7tv", "seventv", "steventv")) URL_CONFIG.ENABLE_7TV = urlBoolean(["7tv", "seventv", "steventv"], true);
 if (urlParamPresent("bttv", "betterttv", "bettertv")) URL_CONFIG.ENABLE_BTTV = urlBoolean(["bttv", "betterttv", "bettertv"], true);
+if (urlParamPresent("chatlee")) URL_CONFIG.ENABLE_CHATLEE = urlBoolean(["chatlee"], true);
 if (urlParamPresent("dankchat")) URL_CONFIG.ENABLE_DANKCHAT = urlBoolean(["dankchat"], true);
 if (urlParamPresent("jilchat")) URL_CONFIG.ENABLE_JILCHAT = urlBoolean(["jilchat"], true);
 if (urlParamPresent("moddex")) URL_CONFIG.ENABLE_MODDEX = urlBoolean(["moddex"], true);
@@ -780,6 +782,7 @@ const ENABLE_BADGEHQ       = OVERLAY_CONFIG.ENABLE_BADGEHQ !== false;
 const ENABLE_MODDEX        = OVERLAY_CONFIG.ENABLE_MODDEX !== false;
 const ENABLE_JILCHAT       = OVERLAY_CONFIG.ENABLE_JILCHAT !== false;
 const ENABLE_DANKCHAT      = OVERLAY_CONFIG.ENABLE_DANKCHAT !== false;
+const ENABLE_CHATLEE       = OVERLAY_CONFIG.ENABLE_CHATLEE !== false;
 // Endereço público do serviço de emblemas do DankChat (o projeto dankchat-api é o código dele).
 const DANKCHAT_BADGES_URL  = OVERLAY_CONFIG.DANKCHAT_BADGES_URL || "https://api.flxrs.com/api/badges";
 const ENABLE_ME            = OVERLAY_CONFIG.ENABLE_ME !== false;
@@ -908,6 +911,7 @@ const COSMETICS_CACHE_LIMIT = 500;
 const sevenTvUserCosmetics = new Map();   // id da Twitch -> Promise<{ badge, paint } | null>
 const sevenTvCosmeticItems = new Map();   // id do cosmético -> Promise<item | null>
 const bttvBadgesByUser = new Map();       // id da Twitch -> { url, title }
+const chatleeBadgesByUser = new Map();     // id da Twitch -> [{ url, title }]
 const dankchatBadgesByUser = new Map();    // id da Twitch -> [{ url, title }]
 const moddexBadgesByUser = new Map();      // id da Twitch -> [{ url, title }]
 const badgehqBadgesByUser = new Map();     // id da Twitch -> [{ url, title }] (até 2, na ordem dada)
@@ -1080,16 +1084,18 @@ function indexFfzBadges(data) {
 }
 
 // Chatterino: { badges: [{ tooltip, image1, image2, image3, users: [idsDaTwitch] }] }
-function indexChatterinoBadges(data) {
+function indexChatterinoBadges(data) { indexChatterinoStyleBadges(data, chatterinoBadgesByUser); }
+
+function indexChatterinoStyleBadges(data, target) {
   for (const badge of Array.isArray(data?.badges) ? data.badges : []) {
     const url = badge.image3 || badge.image2 || badge.image1;
     if (!isHttpsUrl(url) || !Array.isArray(badge.users)) continue;
     const entry = { url, title: badge.tooltip || "Chatterino" };
     for (const userId of badge.users) {
       const key = String(userId);
-      const list = chatterinoBadgesByUser.get(key) || [];
+      const list = target.get(key) || [];
       list.push(entry);
-      chatterinoBadgesByUser.set(key, list);
+      target.set(key, list);
     }
   }
 }
@@ -1165,6 +1171,14 @@ function indexDankChatBadges(data) {
   }
 }
 
+// Chatlee (https://api.chatlee.lol/api/chatlee/badges/chatterino): mesmo formato do Chatterino; cada pessoa aparece em no máximo um emblema.
+function refreshChatlee() {
+  return fetch("https://api.chatlee.lol/api/chatlee/badges/chatterino")
+    .then(response => response.json())
+    .then(data => { chatleeBadgesByUser.clear(); indexChatterinoStyleBadges(data, chatleeBadgesByUser); })
+    .catch(() => {});
+}
+
 function refreshDankChat() {
   return fetch(DANKCHAT_BADGES_URL)
     .then(response => response.json()).then(indexDankChatBadges).catch(() => {});
@@ -1190,6 +1204,10 @@ function loadThirdPartyBadges() {
     if (ENABLE_FFZ) {
       tasks.push(fetch("https://api.frankerfacez.com/v1/badges/ids")
         .then(response => response.json()).then(indexFfzBadges).catch(() => {}));
+    }
+    if (ENABLE_CHATLEE) {
+      tasks.push(refreshChatlee());
+      setInterval(refreshChatlee, 5 * 60 * 1000);
     }
     if (ENABLE_DANKCHAT) {
       tasks.push(refreshDankChat());
@@ -1221,12 +1239,12 @@ function cosmeticBadgeHtml(badge) {
 function decorateMessageCosmetics(element, twitchUserId) {
   const userId = String(twitchUserId || "").trim();
   if (!userId || typeof fetch !== "function") return;
-  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO && !ENABLE_BADGEHQ && !ENABLE_MODDEX && !ENABLE_JILCHAT && !ENABLE_DANKCHAT) return;
+  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO && !ENABLE_BADGEHQ && !ENABLE_MODDEX && !ENABLE_JILCHAT && !ENABLE_DANKCHAT && !ENABLE_CHATLEE) return;
 
   Promise.all([
     ENABLE_7TV ? getSevenTvUserCosmetics(userId) : null,
     ENABLE_JILCHAT ? getJilChatBadges(userId) : [],
-    ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO || ENABLE_BADGEHQ || ENABLE_MODDEX || ENABLE_DANKCHAT ? loadThirdPartyBadges() : null
+    ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO || ENABLE_BADGEHQ || ENABLE_MODDEX || ENABLE_DANKCHAT || ENABLE_CHATLEE ? loadThirdPartyBadges() : null
   ]).then(([sevenTv, jilChat]) => {
     if (!element.isConnected) return;
 
@@ -1237,6 +1255,7 @@ function decorateMessageCosmetics(element, twitchUserId) {
       if (ENABLE_BTTV && bttvBadgesByUser.has(userId)) add("bttv", [bttvBadgesByUser.get(userId)]);
       if (ENABLE_FFZ) add("ffz", ffzBadgesByUser.get(userId) || []);
       if (ENABLE_CHATTERINO) add("chatterino", chatterinoBadgesByUser.get(userId) || []);
+      if (ENABLE_CHATLEE) add("chatlee", chatleeBadgesByUser.get(userId) || []);
       if (ENABLE_DANKCHAT) add("dankchat", dankchatBadgesByUser.get(userId) || []);
       if (ENABLE_JILCHAT) add("jilchat", jilChat || []);
       if (ENABLE_MODDEX) add("moddex", moddexBadgesByUser.get(userId) || []);
@@ -2492,6 +2511,7 @@ async function connectKick() {
     ["enable-moddex", "moddex", true],
     ["enable-jilchat", "jilchat", true],
     ["enable-dankchat", "dankchat", true],
+    ["enable-chatlee", "chatlee", true],
     ["hide-badges", "hideBadges", false],
     ["hide-sub-badges", "hideSubBadges", false],
     ["hide-global-badge", "hideGlobalBadge", false],
