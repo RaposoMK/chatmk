@@ -481,6 +481,7 @@ body {
       <label><input id="enable-bttv" type="checkbox" checked>BetterTTV <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-ffz" type="checkbox" checked>FrankerFaceZ <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-chatterino" type="checkbox" checked>Chatterino <span class="hint">(emblemas)</span></label>
+      <label><input id="enable-badgehq" type="checkbox" checked>BadgeHQ <span class="hint">(emblemas; respeita a ordem e os emblemas ocultos que cada pessoa escolheu lá)</span></label>
 
       <h2>Emblemas</h2>
       <label><input id="hide-badges" type="checkbox">Ocultar todos os emblemas</label>
@@ -715,6 +716,7 @@ if (twitchColor !== null) URL_CONFIG.TWITCH_MESSAGE_COLOR = twitchColor;
 
 if (urlParamPresent("7tv", "seventv", "steventv")) URL_CONFIG.ENABLE_7TV = urlBoolean(["7tv", "seventv", "steventv"], true);
 if (urlParamPresent("bttv", "betterttv", "bettertv")) URL_CONFIG.ENABLE_BTTV = urlBoolean(["bttv", "betterttv", "bettertv"], true);
+if (urlParamPresent("badgehq")) URL_CONFIG.ENABLE_BADGEHQ = urlBoolean(["badgehq"], true);
 if (urlParamPresent("chatterino")) URL_CONFIG.ENABLE_CHATTERINO = urlBoolean(["chatterino"], true);
 if (urlParamPresent("ffz", "frankerfacez")) URL_CONFIG.ENABLE_FFZ = urlBoolean(["ffz", "frankerfacez"], true);
 if (urlParam("enableMe") !== null) URL_CONFIG.ENABLE_ME = urlBoolean(["enableMe"], true);
@@ -768,6 +770,7 @@ const ENABLE_7TV           = OVERLAY_CONFIG.ENABLE_7TV !== false;
 const ENABLE_BTTV          = OVERLAY_CONFIG.ENABLE_BTTV !== false;
 const ENABLE_FFZ           = OVERLAY_CONFIG.ENABLE_FFZ !== false;
 const ENABLE_CHATTERINO    = OVERLAY_CONFIG.ENABLE_CHATTERINO !== false;
+const ENABLE_BADGEHQ       = OVERLAY_CONFIG.ENABLE_BADGEHQ !== false;
 const ENABLE_ME            = OVERLAY_CONFIG.ENABLE_ME !== false;
 const ENABLE_ANNOUNCEMENTS = OVERLAY_CONFIG.ENABLE_ANNOUNCEMENTS !== false;
 const ENABLE_BITS          = OVERLAY_CONFIG.ENABLE_BITS !== false;
@@ -894,6 +897,9 @@ const COSMETICS_CACHE_LIMIT = 500;
 const sevenTvUserCosmetics = new Map();   // id da Twitch -> Promise<{ badge, paint } | null>
 const sevenTvCosmeticItems = new Map();   // id do cosmético -> Promise<item | null>
 const bttvBadgesByUser = new Map();       // id da Twitch -> { url, title }
+const badgehqBadgesByUser = new Map();     // id da Twitch -> [{ url, title }] (até 2, na ordem dada)
+let badgehqHidden = new Map();             // id da Twitch -> provedores desligados por essa pessoa
+let badgehqOrders = new Map();             // id da Twitch -> ordem dos provedores escolhida por essa pessoa
 const chatterinoBadgesByUser = new Map();  // id da Twitch -> [{ url, title }]
 const ffzBadgesByUser = new Map();        // id da Twitch -> [{ url, title, color }]
 let thirdPartyBadgesPromise = null;
@@ -1075,6 +1081,33 @@ function indexChatterinoBadges(data) {
   }
 }
 
+// BadgeHQ (https://www.badgehq.xyz/api): { badges: [{ id, tooltip, images }], users: { id: { badges: [ids] } }, orders, hidden }
+function indexBadgeHqBadges(data) {
+  const imageUrl = value => {
+    try { return new URL(String(value || ""), "https://www.badgehq.xyz/").href; } catch (err) { return ""; }
+  };
+  const badgeById = new Map();
+  for (const badge of Array.isArray(data?.badges) ? data.badges : []) {
+    const images = badge.images || badge.staticImages || {};
+    const url = imageUrl(images["3x"] || images["2x"] || images["1x"]);
+    if (isHttpsUrl(url)) badgeById.set(String(badge.id), { url, title: badge.tooltip || "BadgeHQ" });
+  }
+  badgehqBadgesByUser.clear();
+  for (const [userId, info] of Object.entries(data?.users || {})) {
+    const list = (Array.isArray(info?.badges) ? info.badges : []).slice(0, 2)
+      .map(id => badgeById.get(String(id))).filter(Boolean);
+    if (list.length) badgehqBadgesByUser.set(String(userId), list);
+  }
+  const toMap = source => new Map(Object.entries(source || {}).filter(([, value]) => Array.isArray(value)));
+  badgehqOrders = toMap(data?.orders);
+  badgehqHidden = toMap(data?.hidden);
+}
+
+function refreshBadgeHq() {
+  return fetch("https://www.badgehq.xyz/api/v1/badges")
+    .then(response => response.json()).then(indexBadgeHqBadges).catch(() => {});
+}
+
 function loadThirdPartyBadges() {
   if (!thirdPartyBadgesPromise) {
     const tasks = [];
@@ -1085,6 +1118,10 @@ function loadThirdPartyBadges() {
     if (ENABLE_FFZ) {
       tasks.push(fetch("https://api.frankerfacez.com/v1/badges/ids")
         .then(response => response.json()).then(indexFfzBadges).catch(() => {}));
+    }
+    if (ENABLE_BADGEHQ) {
+      tasks.push(refreshBadgeHq());
+      setInterval(refreshBadgeHq, 5 * 60 * 1000);
     }
     if (ENABLE_CHATTERINO) {
       tasks.push(fetch("https://api.chatterino.com/badges")
@@ -1104,20 +1141,31 @@ function cosmeticBadgeHtml(badge) {
 function decorateMessageCosmetics(element, twitchUserId) {
   const userId = String(twitchUserId || "").trim();
   if (!userId || typeof fetch !== "function") return;
-  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO) return;
+  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO && !ENABLE_BADGEHQ) return;
 
   Promise.all([
     ENABLE_7TV ? getSevenTvUserCosmetics(userId) : null,
-    ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO ? loadThirdPartyBadges() : null
+    ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO || ENABLE_BADGEHQ ? loadThirdPartyBadges() : null
   ]).then(([sevenTv]) => {
     if (!element.isConnected) return;
 
     if (SHOW_BADGES) {
-      const badges = [];
-      if (sevenTv?.badge) badges.push(sevenTv.badge);
-      if (ENABLE_BTTV && bttvBadgesByUser.has(userId)) badges.push(bttvBadgesByUser.get(userId));
-      if (ENABLE_FFZ) badges.push(...(ffzBadgesByUser.get(userId) || []));
-      if (ENABLE_CHATTERINO) badges.push(...(chatterinoBadgesByUser.get(userId) || []));
+      let badges = [];
+      const add = (provider, list) => badges.push(...list.map(badge => ({ ...badge, provider })));
+      if (sevenTv?.badge) add("7tv", [sevenTv.badge]);
+      if (ENABLE_BTTV && bttvBadgesByUser.has(userId)) add("bttv", [bttvBadgesByUser.get(userId)]);
+      if (ENABLE_FFZ) add("ffz", ffzBadgesByUser.get(userId) || []);
+      if (ENABLE_CHATTERINO) add("chatterino", chatterinoBadgesByUser.get(userId) || []);
+      if (ENABLE_BADGEHQ) add("badgehq", badgehqBadgesByUser.get(userId) || []);
+      // Cada pessoa pode ocultar provedores e escolher a ordem no BadgeHQ.
+      const off = badgehqHidden.get(userId);
+      if (off) badges = badges.filter(badge => !off.includes(badge.provider));
+      const order = badgehqOrders.get(userId);
+      if (order) {
+        const rank = badge => { const i = order.indexOf(badge.provider); return i < 0 ? order.length : i; };
+        badges = badges.map((badge, index) => ({ badge, index }))
+          .sort((a, b) => rank(a.badge) - rank(b.badge) || a.index - b.index).map(item => item.badge);
+      }
       const group = element.querySelector(".badge-group");
       if (group && badges.length) group.insertAdjacentHTML("beforeend", badges.map(cosmeticBadgeHtml).join(""));
     }
@@ -2356,6 +2404,7 @@ async function connectKick() {
     ["enable-bttv", "bttv", true],
     ["enable-ffz", "ffz", true],
     ["enable-chatterino", "chatterino", true],
+    ["enable-badgehq", "badgehq", true],
     ["hide-badges", "hideBadges", false],
     ["hide-sub-badges", "hideSubBadges", false],
     ["hide-global-badge", "hideGlobalBadge", false],
