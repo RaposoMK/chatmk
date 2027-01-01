@@ -17,11 +17,12 @@ O mesmo arquivo faz as duas coisas: sem parâmetros ele abre o editor; com `?twi
 
 Com **Usar 7TV**, **Usar BetterTTV** e **Usar FrankerFaceZ** ligados no editor, o chat também mostra os emblemas desses serviços ao lado dos emblemas da Twitch (e do emblema de dev/apoiador), e aplica o **paint** do 7TV (cor ou degradê do nome) em quem tiver um. Os dados são buscados em segundo plano, uma vez por usuário. Se algum serviço estiver fora do ar, a mensagem aparece normalmente, só sem o item. **Ocultar emblemas** também esconde esses emblemas.
 
-#### Emblemas do Chatterino, Moddex e BadgeHQ
+#### Emblemas do Chatterino, Moddex, JilChat e BadgeHQ
 
 - **Chatterino** (`&chatterino=false` desliga): emblemas públicos de `api.chatterino.com/badges`.
 - **Moddex** (`&moddex=false` desliga): emblemas de `api.moddex.tv/v1/chat-badges`, atualizados a cada 5 minutos.
-- **BadgeHQ** (`&badgehq=false` desliga): emblemas de `www.badgehq.xyz/api/v1/badges` (até 2 por pessoa), atualizados a cada 5 minutos. Também respeita o que cada pessoa configurou no BadgeHQ: provedores ocultos (`hidden`) e ordem dos emblemas (`orders`), valendo para 7TV, BetterTTV, FrankerFaceZ, Chatterino, Moddex e BadgeHQ.
+- **JilChat** (`&jilchat=false` desliga): consulta `api.jil.chat/v1/badges/user/{id}` uma vez por pessoa e mostra só o emblema ativo (o que ela escolheu).
+- **BadgeHQ** (`&badgehq=false` desliga): emblemas de `www.badgehq.xyz/api/v1/badges` (até 2 por pessoa), atualizados a cada 5 minutos. Também respeita o que cada pessoa configurou no BadgeHQ: provedores ocultos (`hidden`) e ordem dos emblemas (`orders`), valendo para 7TV, BetterTTV, FrankerFaceZ, Chatterino, Moddex, JilChat e BadgeHQ.
 
 Outros serviços de emblemas (Chatty, DankChat, Chatsen, FFZ:AP, Homies etc.) ainda não foram adicionados: a API do BadgeHQ só entrega os emblemas do próprio BadgeHQ.
 

@@ -481,6 +481,7 @@ body {
       <label><input id="enable-bttv" type="checkbox" checked>BetterTTV <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-ffz" type="checkbox" checked>FrankerFaceZ <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-chatterino" type="checkbox" checked>Chatterino <span class="hint">(emblemas)</span></label>
+      <label><input id="enable-jilchat" type="checkbox" checked>JilChat <span class="hint">(emblemas)</span></label>
       <label><input id="enable-moddex" type="checkbox" checked>Moddex <span class="hint">(emblemas)</span></label>
       <label><input id="enable-badgehq" type="checkbox" checked>BadgeHQ <span class="hint">(emblemas; respeita a ordem e os emblemas ocultos que cada pessoa escolheu lá)</span></label>
 
@@ -717,6 +718,7 @@ if (twitchColor !== null) URL_CONFIG.TWITCH_MESSAGE_COLOR = twitchColor;
 
 if (urlParamPresent("7tv", "seventv", "steventv")) URL_CONFIG.ENABLE_7TV = urlBoolean(["7tv", "seventv", "steventv"], true);
 if (urlParamPresent("bttv", "betterttv", "bettertv")) URL_CONFIG.ENABLE_BTTV = urlBoolean(["bttv", "betterttv", "bettertv"], true);
+if (urlParamPresent("jilchat")) URL_CONFIG.ENABLE_JILCHAT = urlBoolean(["jilchat"], true);
 if (urlParamPresent("moddex")) URL_CONFIG.ENABLE_MODDEX = urlBoolean(["moddex"], true);
 if (urlParamPresent("badgehq")) URL_CONFIG.ENABLE_BADGEHQ = urlBoolean(["badgehq"], true);
 if (urlParamPresent("chatterino")) URL_CONFIG.ENABLE_CHATTERINO = urlBoolean(["chatterino"], true);
@@ -774,6 +776,7 @@ const ENABLE_FFZ           = OVERLAY_CONFIG.ENABLE_FFZ !== false;
 const ENABLE_CHATTERINO    = OVERLAY_CONFIG.ENABLE_CHATTERINO !== false;
 const ENABLE_BADGEHQ       = OVERLAY_CONFIG.ENABLE_BADGEHQ !== false;
 const ENABLE_MODDEX        = OVERLAY_CONFIG.ENABLE_MODDEX !== false;
+const ENABLE_JILCHAT       = OVERLAY_CONFIG.ENABLE_JILCHAT !== false;
 const ENABLE_ME            = OVERLAY_CONFIG.ENABLE_ME !== false;
 const ENABLE_ANNOUNCEMENTS = OVERLAY_CONFIG.ENABLE_ANNOUNCEMENTS !== false;
 const ENABLE_BITS          = OVERLAY_CONFIG.ENABLE_BITS !== false;
@@ -1126,6 +1129,21 @@ function indexModdexBadges(data) {
   }
 }
 
+// JilChat (https://jil.chat/docs/api): GET https://api.jil.chat/v1/badges/user/{twitch_id}
+// -> lista de { active, image_url, name, slug, ... }. Só o emblema ativo (o que a pessoa escolheu) é mostrado.
+const jilChatCache = new Map();
+function getJilChatBadges(userId) {
+  if (!jilChatCache.has(userId)) {
+    jilChatCache.set(userId, fetch(`https://api.jil.chat/v1/badges/user/${encodeURIComponent(userId)}`)
+      .then(response => response.ok ? response.json() : [])
+      .then(data => (Array.isArray(data) ? data : (data?.badges || []))
+        .filter(badge => badge && badge.active === true && isHttpsUrl(badge.image_url))
+        .map(badge => ({ url: badge.image_url, title: badge.name || "JilChat" })))
+      .catch(() => []));
+  }
+  return jilChatCache.get(userId);
+}
+
 function refreshModdex() {
   return fetch("https://api.moddex.tv/v1/chat-badges")
     .then(response => response.json()).then(indexModdexBadges).catch(() => {});
@@ -1173,12 +1191,13 @@ function cosmeticBadgeHtml(badge) {
 function decorateMessageCosmetics(element, twitchUserId) {
   const userId = String(twitchUserId || "").trim();
   if (!userId || typeof fetch !== "function") return;
-  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO && !ENABLE_BADGEHQ && !ENABLE_MODDEX) return;
+  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO && !ENABLE_BADGEHQ && !ENABLE_MODDEX && !ENABLE_JILCHAT) return;
 
   Promise.all([
     ENABLE_7TV ? getSevenTvUserCosmetics(userId) : null,
+    ENABLE_JILCHAT ? getJilChatBadges(userId) : [],
     ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO || ENABLE_BADGEHQ || ENABLE_MODDEX ? loadThirdPartyBadges() : null
-  ]).then(([sevenTv]) => {
+  ]).then(([sevenTv, jilChat]) => {
     if (!element.isConnected) return;
 
     if (SHOW_BADGES) {
@@ -1188,6 +1207,7 @@ function decorateMessageCosmetics(element, twitchUserId) {
       if (ENABLE_BTTV && bttvBadgesByUser.has(userId)) add("bttv", [bttvBadgesByUser.get(userId)]);
       if (ENABLE_FFZ) add("ffz", ffzBadgesByUser.get(userId) || []);
       if (ENABLE_CHATTERINO) add("chatterino", chatterinoBadgesByUser.get(userId) || []);
+      if (ENABLE_JILCHAT) add("jilchat", jilChat || []);
       if (ENABLE_MODDEX) add("moddex", moddexBadgesByUser.get(userId) || []);
       if (ENABLE_BADGEHQ) add("badgehq", badgehqBadgesByUser.get(userId) || []);
       // Cada pessoa pode ocultar provedores e escolher a ordem no BadgeHQ.
@@ -2439,6 +2459,7 @@ async function connectKick() {
     ["enable-chatterino", "chatterino", true],
     ["enable-badgehq", "badgehq", true],
     ["enable-moddex", "moddex", true],
+    ["enable-jilchat", "jilchat", true],
     ["hide-badges", "hideBadges", false],
     ["hide-sub-badges", "hideSubBadges", false],
     ["hide-global-badge", "hideGlobalBadge", false],
