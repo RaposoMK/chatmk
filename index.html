@@ -481,6 +481,7 @@ body {
       <label><input id="enable-bttv" type="checkbox" checked>BetterTTV <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-ffz" type="checkbox" checked>FrankerFaceZ <span class="hint">(emotes e emblemas)</span></label>
       <label><input id="enable-chatterino" type="checkbox" checked>Chatterino <span class="hint">(emblemas)</span></label>
+      <label><input id="enable-moddex" type="checkbox" checked>Moddex <span class="hint">(emblemas)</span></label>
       <label><input id="enable-badgehq" type="checkbox" checked>BadgeHQ <span class="hint">(emblemas; respeita a ordem e os emblemas ocultos que cada pessoa escolheu lá)</span></label>
 
       <h2>Emblemas</h2>
@@ -716,6 +717,7 @@ if (twitchColor !== null) URL_CONFIG.TWITCH_MESSAGE_COLOR = twitchColor;
 
 if (urlParamPresent("7tv", "seventv", "steventv")) URL_CONFIG.ENABLE_7TV = urlBoolean(["7tv", "seventv", "steventv"], true);
 if (urlParamPresent("bttv", "betterttv", "bettertv")) URL_CONFIG.ENABLE_BTTV = urlBoolean(["bttv", "betterttv", "bettertv"], true);
+if (urlParamPresent("moddex")) URL_CONFIG.ENABLE_MODDEX = urlBoolean(["moddex"], true);
 if (urlParamPresent("badgehq")) URL_CONFIG.ENABLE_BADGEHQ = urlBoolean(["badgehq"], true);
 if (urlParamPresent("chatterino")) URL_CONFIG.ENABLE_CHATTERINO = urlBoolean(["chatterino"], true);
 if (urlParamPresent("ffz", "frankerfacez")) URL_CONFIG.ENABLE_FFZ = urlBoolean(["ffz", "frankerfacez"], true);
@@ -771,6 +773,7 @@ const ENABLE_BTTV          = OVERLAY_CONFIG.ENABLE_BTTV !== false;
 const ENABLE_FFZ           = OVERLAY_CONFIG.ENABLE_FFZ !== false;
 const ENABLE_CHATTERINO    = OVERLAY_CONFIG.ENABLE_CHATTERINO !== false;
 const ENABLE_BADGEHQ       = OVERLAY_CONFIG.ENABLE_BADGEHQ !== false;
+const ENABLE_MODDEX        = OVERLAY_CONFIG.ENABLE_MODDEX !== false;
 const ENABLE_ME            = OVERLAY_CONFIG.ENABLE_ME !== false;
 const ENABLE_ANNOUNCEMENTS = OVERLAY_CONFIG.ENABLE_ANNOUNCEMENTS !== false;
 const ENABLE_BITS          = OVERLAY_CONFIG.ENABLE_BITS !== false;
@@ -897,6 +900,7 @@ const COSMETICS_CACHE_LIMIT = 500;
 const sevenTvUserCosmetics = new Map();   // id da Twitch -> Promise<{ badge, paint } | null>
 const sevenTvCosmeticItems = new Map();   // id do cosmético -> Promise<item | null>
 const bttvBadgesByUser = new Map();       // id da Twitch -> { url, title }
+const moddexBadgesByUser = new Map();      // id da Twitch -> [{ url, title }]
 const badgehqBadgesByUser = new Map();     // id da Twitch -> [{ url, title }] (até 2, na ordem dada)
 let badgehqHidden = new Map();             // id da Twitch -> provedores desligados por essa pessoa
 let badgehqOrders = new Map();             // id da Twitch -> ordem dos provedores escolhida por essa pessoa
@@ -1103,6 +1107,30 @@ function indexBadgeHqBadges(data) {
   badgehqHidden = toMap(data?.hidden);
 }
 
+// Moddex (https://api.moddex.tv/docs): GET /v1/chat-badges -> grupos { slug, name, images: { "1","2","4" }, users: [idsDaTwitch] }
+function indexModdexBadges(data) {
+  const groups = Array.isArray(data) ? data : (data?.badges || data?.groups || data?.data || []);
+  moddexBadgesByUser.clear();
+  for (const group of Array.isArray(groups) ? groups : []) {
+    const images = group.images || {};
+    const pick = images["4"] || images["2"] || images["1"];
+    const url = typeof pick === "string" ? pick : pick?.url;
+    if (!isHttpsUrl(url) || !Array.isArray(group.users)) continue;
+    const entry = { url, title: group.name || group.slug || "Moddex" };
+    for (const userId of group.users) {
+      const key = String(userId);
+      const list = moddexBadgesByUser.get(key) || [];
+      list.push(entry);
+      moddexBadgesByUser.set(key, list);
+    }
+  }
+}
+
+function refreshModdex() {
+  return fetch("https://api.moddex.tv/v1/chat-badges")
+    .then(response => response.json()).then(indexModdexBadges).catch(() => {});
+}
+
 function refreshBadgeHq() {
   return fetch("https://www.badgehq.xyz/api/v1/badges")
     .then(response => response.json()).then(indexBadgeHqBadges).catch(() => {});
@@ -1118,6 +1146,10 @@ function loadThirdPartyBadges() {
     if (ENABLE_FFZ) {
       tasks.push(fetch("https://api.frankerfacez.com/v1/badges/ids")
         .then(response => response.json()).then(indexFfzBadges).catch(() => {}));
+    }
+    if (ENABLE_MODDEX) {
+      tasks.push(refreshModdex());
+      setInterval(refreshModdex, 5 * 60 * 1000);
     }
     if (ENABLE_BADGEHQ) {
       tasks.push(refreshBadgeHq());
@@ -1141,11 +1173,11 @@ function cosmeticBadgeHtml(badge) {
 function decorateMessageCosmetics(element, twitchUserId) {
   const userId = String(twitchUserId || "").trim();
   if (!userId || typeof fetch !== "function") return;
-  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO && !ENABLE_BADGEHQ) return;
+  if (!ENABLE_7TV && !ENABLE_BTTV && !ENABLE_FFZ && !ENABLE_CHATTERINO && !ENABLE_BADGEHQ && !ENABLE_MODDEX) return;
 
   Promise.all([
     ENABLE_7TV ? getSevenTvUserCosmetics(userId) : null,
-    ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO || ENABLE_BADGEHQ ? loadThirdPartyBadges() : null
+    ENABLE_BTTV || ENABLE_FFZ || ENABLE_CHATTERINO || ENABLE_BADGEHQ || ENABLE_MODDEX ? loadThirdPartyBadges() : null
   ]).then(([sevenTv]) => {
     if (!element.isConnected) return;
 
@@ -1156,6 +1188,7 @@ function decorateMessageCosmetics(element, twitchUserId) {
       if (ENABLE_BTTV && bttvBadgesByUser.has(userId)) add("bttv", [bttvBadgesByUser.get(userId)]);
       if (ENABLE_FFZ) add("ffz", ffzBadgesByUser.get(userId) || []);
       if (ENABLE_CHATTERINO) add("chatterino", chatterinoBadgesByUser.get(userId) || []);
+      if (ENABLE_MODDEX) add("moddex", moddexBadgesByUser.get(userId) || []);
       if (ENABLE_BADGEHQ) add("badgehq", badgehqBadgesByUser.get(userId) || []);
       // Cada pessoa pode ocultar provedores e escolher a ordem no BadgeHQ.
       const off = badgehqHidden.get(userId);
@@ -2405,6 +2438,7 @@ async function connectKick() {
     ["enable-ffz", "ffz", true],
     ["enable-chatterino", "chatterino", true],
     ["enable-badgehq", "badgehq", true],
+    ["enable-moddex", "moddex", true],
     ["hide-badges", "hideBadges", false],
     ["hide-sub-badges", "hideSubBadges", false],
     ["hide-global-badge", "hideGlobalBadge", false],
